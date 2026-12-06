@@ -4,19 +4,19 @@
   "standardReference": "GB 48001—2026 汽车车门把手安全技术要求 (Educational Reference)",
   "disclaimer": "仅供公众应急安全科普演练参考；不同年款、批次及选装配置可能存在差异，请务必以随车《用户手册》及实车门锁标识为准。",
   "stats": {
-    "totalVehicles": 32,
-    "hiddenRearCount": 8,
-    "laminatedFrontCount": 17,
-    "laminatedAllSideCount": 10,
-    "rideHailCount": 11
+    "totalVehicles": 36,
+    "hiddenRearCount": 9,
+    "laminatedFrontCount": 21,
+    "laminatedAllSideCount": 11,
+    "rideHailCount": 12
   },
   "scenarios": [
     {
       "id": "all",
       "label": "全部车型",
-      "shortLabel": "全部 (32)",
+      "shortLabel": "全部 (36)",
       "badge": "ALL",
-      "description": "浏览全部 32 款高频网约车与主流家用新能源车型应急解锁档案"
+      "description": "浏览全部 36 款全球热门新能源与高频网约车型应急解锁档案"
     },
     {
       "id": "ride-hail",
@@ -4444,6 +4444,502 @@
         "侧滑门",
         "航空座椅",
         "夹胶玻璃"
+      ]
+    },
+    {
+      "id": "rivian-r1s-r1t",
+      "brand": "Rivian",
+      "name": "Rivian R1S / R1T",
+      "pinyin": "rivian r1s r1t adventure suv pickup",
+      "category": "家用SUV",
+      "bodyStyle": "suv",
+      "gbStandardNote": "北美热门纯电越野 SUV/皮卡：前排保留直观机械拉把，但 Gen 1 / Gen 2 后排应急拉索深藏门板饰板或储物槽盖板内（Reddit 热议痛点）。",
+      "exteriorHandle": {
+        "type": "flush-pop",
+        "label": "自动平推弹出式隐藏门把手 (Auto-Presenting Flush Handle)",
+        "shortTag": "平推电控弹出",
+        "rescueRating": "caution",
+        "zoneId": "exterior-front-handle",
+        "position": [
+          0.91,
+          0.85,
+          0.16
+        ],
+        "frozenCrashBehavior": "电机驱动平推弹出；极寒冰冻或 12V 低压断电缩回时，需用力按压把手前端使后端翘起后手动外拉。",
+        "outsideOpenSteps": [
+          "已弹出状态直接握住外拉；未弹出时重按把手前端撬起后端，扣住向外硬拉"
+        ]
+      },
+      "frontRelease": {
+        "zoneId": "front-armrest-lever",
+        "position": [
+          0.78,
+          0.69,
+          0.56
+        ],
+        "pullVector": [
+          0,
+          0.24,
+          0
+        ],
+        "mechanismType": "armrest-front-lever",
+        "mechanismLabel": "扶手前端上提机械拨片",
+        "shortTag": "扶手前上提拨片",
+        "label": "主副驾扶手内侧机械拉把 / 拨片 (Front Manual Release Handle)",
+        "steps": [
+          "Gen 1 直接拉动扶手前部实体机械内拉把；Gen 2 若电控按键失效，向上提拉扶手前端机械应急拉片",
+          "拉满行程同时用肩部向外顶开车门"
+        ],
+        "difficulty": 2,
+        "blindFindability": "前排机械解锁顺手直观，盲摸 3 秒内可定位。"
+      },
+      "rearRelease": {
+        "zoneId": "rear-pocket-flap",
+        "position": [
+          0.77,
+          0.35,
+          -0.52
+        ],
+        "pullVector": [
+          0,
+          0.26,
+          0
+        ],
+        "mechanismType": "door-pocket-flap",
+        "mechanismLabel": "储物槽底胶垫/盲盖隐藏拉索",
+        "shortTag": "掀胶垫/撬盖拉绳",
+        "label": "后门下方饰板/储物槽盲盖内机械拉索 (Hidden Rear Trim Release Cord)",
+        "steps": [
+          "手摸到后门板下部储物槽/下饰板盖板边缘（注意 R1S 左后/右后门饰板卡扣较紧）",
+          "用力抠开下饰板检修盖，拉动内部黄色/红色机械解锁拉索并推门",
+          "【黄金建议】空手抠饰板耗时极长，紧急断电时后排乘客直接解开安全带跨向前排开门更快！"
+        ],
+        "difficulty": 5,
+        "hiddenCoverWarning": true,
+        "requiresTwoPulls": false,
+        "warning": "北美车主社区最高频安全槽点！后门机械拉索藏在卡扣极紧的门板下饰盖内，徒手极难快速撬开，遇险优先跨向前排逃生！"
+      },
+      "trunkRelease": {
+        "zoneId": "trunk-emergency-latch",
+        "position": [
+          0,
+          0.66,
+          -1.96
+        ],
+        "pullVector": [
+          -0.2,
+          0.06,
+          0
+        ],
+        "location": "R1S 上下对开尾门内侧应急解锁盖 / 前备厢发光逃生键",
+        "canFoldRearSeat": true,
+        "steps": [
+          "R1S 可放倒二/三排座椅进入尾箱区，撬开上尾门饰板检修盖拉动应急钢索（但跨向前门仍为首选）"
+        ]
+      },
+      "glassSpec": {
+        "frontSide": "laminated",
+        "rearSide": "laminated",
+        "roof": "laminated",
+        "framelessDoors": false,
+        "bestStrikeTarget": "全车四门侧窗及全景天幕均为双层夹胶隔音玻璃 (Acoustic Laminated)！普通安全锤极难砸穿，涉水第一时间全降车窗，断电优先走前排机械拉手！",
+        "toolTip": "越野涉水前建议提前降下主驾车窗半指留出逃生余量，并在前排常备重型钨钢破窗器+安全带割刀。"
+      },
+      "submersionGuide": [
+        "黄金 0–5 秒（生死窗口！）：本车配备双层夹胶隔音侧窗，落水第一秒必须先按车窗全降键！开窗逃生成功率远高于后期破窗。",
+        "黄金 5–15 秒：若低压断电无法降窗，普通安全锤与头枕插杆极难击穿双层夹胶玻璃（仅裂成蛛网不散落），立即使用门板机械应急解锁拉手推门，或放倒后排爬向尾箱。",
+        "黄金 15–30 秒：若被迫破拆夹胶窗，需用重型钨钢冲击破窗器沿同一窗角密集凿穿 PVB 胶膜，再用双脚全力踹开整块软化玻璃逃生。"
+      ],
+      "scenarios": [
+        "rear-hidden",
+        "submersion-glass",
+        "frozen-handle"
+      ],
+      "tags": [
+        "Global热门SUV",
+        "后门饰板藏拉索",
+        "四门双层夹胶",
+        "涉水越野"
+      ],
+      "keywords": [
+        "Rivian",
+        "R1S",
+        "R1T",
+        "Gen2",
+        "rear manual release",
+        "laminated glass"
+      ]
+    },
+    {
+      "id": "hyundai-ioniq-5",
+      "brand": "Hyundai 现代",
+      "name": "Hyundai IONIQ 5",
+      "pinyin": "hyundai ioniq5 xiandai egmp",
+      "category": "家用SUV",
+      "bodyStyle": "suv",
+      "gbStandardNote": "E-GMP 平台全球爆款：虽采用低风阻隐藏外把手，但车内四门坚持保留直观纯机械内拉手，断电盲操极度友好。",
+      "exteriorHandle": {
+        "type": "flip-lever",
+        "label": "翘板平推式隐藏门把手 (Flush Pivot Aero Handle)",
+        "shortTag": "按大头翘小头",
+        "rescueRating": "caution",
+        "zoneId": "exterior-front-handle",
+        "position": [
+          0.91,
+          0.85,
+          0.16
+        ],
+        "frozenCrashBehavior": "若遇到 12V 小电瓶亏电（如 ICCU 故障）把手未自动弹出，可大拇指重按把手前端凹部，使后端翘起后四指扣住纯机械拉开！",
+        "outsideOpenSteps": [
+          "12V 断电未弹出时：用力按压把手前端平面使后端翘起",
+          "另一只手扣住翘起的把手后端向外用力拉动即可机械开门"
+        ]
+      },
+      "frontRelease": {
+        "zoneId": "front-handle-double-pull",
+        "position": [
+          0.79,
+          0.78,
+          0.48
+        ],
+        "pullVector": [
+          -0.22,
+          0.04,
+          0
+        ],
+        "mechanismType": "handle-double-pull",
+        "mechanismLabel": "二段/连拉两次机械扣手",
+        "shortTag": "连拉2次 / 拉到底",
+        "label": "主驾门板常规纯机械内扣手（连拉两次 / Pull Twice）",
+        "steps": [
+          "握住门板扶手前上方常规银色机械内扣手",
+          "第一次拉动解除中控锁，第二次拉满行程即可纯机械推门而出"
+        ],
+        "difficulty": 1,
+        "blindFindability": "零学习成本传统机械内扣手，浓烟黑夜 1 秒盲摸到位。"
+      },
+      "rearRelease": {
+        "zoneId": "rear-handle-double-pull",
+        "position": [
+          0.79,
+          0.78,
+          -0.46
+        ],
+        "pullVector": [
+          -0.22,
+          0.04,
+          0
+        ],
+        "mechanismType": "handle-double-pull",
+        "mechanismLabel": "二段/连拉两次机械扣手",
+        "shortTag": "连拉2次 / 拉到底",
+        "label": "后门常规纯机械内扣手（连拉两次）",
+        "steps": [
+          "握住后门常规机械扣手连续拉动两次推门",
+          "注意：主驾扶手配有电子儿童安全锁键（与车窗锁一体），若开启则后门内拉受限，需立即跨向前排开门！"
+        ],
+        "difficulty": 1,
+        "hiddenCoverWarning": false,
+        "requiresTwoPulls": true,
+        "warning": "车内无隐藏暗格陷阱！唯一需警惕主驾“车窗锁+电子儿童锁二合一按键”常被车主防误触按下导致后排内拉锁死。"
+      },
+      "trunkRelease": {
+        "zoneId": "trunk-emergency-latch",
+        "position": [
+          0,
+          0.66,
+          -1.96
+        ],
+        "pullVector": [
+          -0.2,
+          0.06,
+          0
+        ],
+        "location": "掀背尾门内护板下方带钥匙孔横向应急滑槽",
+        "canFoldRearSeat": true,
+        "steps": [
+          "放倒后排滑动座椅靠背爬入尾箱，将机械钥匙或一字硬片插入尾门底沿锁槽向右横拨顶开尾门"
+        ]
+      },
+      "glassSpec": {
+        "frontSide": "laminated",
+        "rearSide": "tempered",
+        "roof": "laminated",
+        "framelessDoors": false,
+        "bestStrikeTarget": "高配（Limited/Ultimate）前排多为双层夹胶隔音玻璃，后排侧窗主流为单层钢化玻璃！落水破窗优先猛击【后排侧窗四角】！",
+        "toolTip": "前后头枕均可按卡扣拔出双金属插杆作为应急撬窗备选工具。"
+      },
+      "submersionGuide": [
+        "黄金 0–5 秒：入水瞬间低压电尚未短路，立即解开安全带，优先按下四门车窗一键降窗并解锁中控锁。",
+        "黄金 5–15 秒：若全车断电车窗停摆，切勿猛踹前风挡（双层夹胶无法踹碎），立即拉动本车机械应急门把手；水压顶门时深吸一口气配合推门。",
+        "黄金 15–30 秒：水压封门推不开时，用钨钢弹簧破窗器（或拔下头枕金属插杆撬窗框下沿）猛击单层钢化侧窗四角边缘，玻璃呈颗粒状碎裂后顺水流游出。"
+      ],
+      "scenarios": [
+        "ride-hail",
+        "submersion-glass",
+        "frozen-handle",
+        "trunk-childlock"
+      ],
+      "tags": [
+        "全球年度车",
+        "内外机械冗余佳",
+        "12V按前翘后开门",
+        "前夹胶后钢化"
+      ],
+      "keywords": [
+        "Hyundai",
+        "IONIQ 5",
+        "IONIQ5",
+        "现代",
+        "ICCU",
+        "12V dead",
+        "E-GMP"
+      ]
+    },
+    {
+      "id": "kia-ev6",
+      "brand": "Kia 起亚",
+      "name": "Kia EV6",
+      "pinyin": "kia ev6 qiya egmp",
+      "category": "家用SUV",
+      "bodyStyle": "suv",
+      "gbStandardNote": "车内四门采用高辨识度机械内扣手，车外隐藏翘板把手支持断电手动按压撬开。",
+      "exteriorHandle": {
+        "type": "flip-lever",
+        "label": "流线型按压翘板式隐藏外把手 (Flush Lever Handle)",
+        "shortTag": "按大头翘小头",
+        "rescueRating": "caution",
+        "zoneId": "exterior-front-handle",
+        "position": [
+          0.91,
+          0.85,
+          0.16
+        ],
+        "frozenCrashBehavior": "低配为纯手动按压翘板，高配带自动弹出电机；断电或结冰时重按把手前端即可翘起后端纯机械拉门。",
+        "outsideOpenSteps": [
+          "拇指用力按压把手前端，待后端翘起后四指伸入向外拉动开门"
+        ]
+      },
+      "frontRelease": {
+        "zoneId": "front-handle-double-pull",
+        "position": [
+          0.79,
+          0.78,
+          0.48
+        ],
+        "pullVector": [
+          -0.22,
+          0.04,
+          0
+        ],
+        "mechanismType": "handle-double-pull",
+        "mechanismLabel": "二段/连拉两次机械扣手",
+        "shortTag": "连拉2次 / 拉到底",
+        "label": "主驾扶手前上方实体机械内拉手（连拉两次）",
+        "steps": [
+          "握住车门扶手前上方黑色/镀铬实体机械拉手，连续拉动两次直接推门"
+        ],
+        "difficulty": 1,
+        "blindFindability": "实体拉手就在扶手前端握持处，盲操极其顺手。"
+      },
+      "rearRelease": {
+        "zoneId": "rear-handle-double-pull",
+        "position": [
+          0.79,
+          0.78,
+          -0.46
+        ],
+        "pullVector": [
+          -0.22,
+          0.04,
+          0
+        ],
+        "mechanismType": "handle-double-pull",
+        "mechanismLabel": "二段/连拉两次机械扣手",
+        "shortTag": "连拉2次 / 拉到底",
+        "label": "后门实体机械内拉手（连拉两次）",
+        "steps": [
+          "握住后门内拉手连续拉动两次推门而出（若受电子儿童锁限制，迅速跨向前排开门）"
+        ],
+        "difficulty": 1,
+        "hiddenCoverWarning": false,
+        "requiresTwoPulls": true,
+        "warning": "与 IONIQ 5 同属 800V E-GMP 架构，车内机械逃生极直观；若遇 12V 低压掉电，车内连拉两下即可轻松脱困。"
+      },
+      "trunkRelease": {
+        "zoneId": "trunk-emergency-latch",
+        "position": [
+          0,
+          0.66,
+          -1.96
+        ],
+        "pullVector": [
+          -0.2,
+          0.06,
+          0
+        ],
+        "location": "溜背尾门内护板底部中央一字型应急锁孔",
+        "canFoldRearSeat": true,
+        "steps": [
+          "拉动后排靠背放倒拉手进入尾箱，用硬片或钥匙插入尾门内壁底部锁槽横拨开锁"
+        ]
+      },
+      "glassSpec": {
+        "frontSide": "laminated",
+        "rearSide": "tempered",
+        "roof": "tempered",
+        "framelessDoors": false,
+        "bestStrikeTarget": "前排多配双层声学夹胶玻璃（GT-Line/高配），后排侧窗主流为单层钢化玻璃！破窗逃生优先击打【后排侧窗四角】！",
+        "toolTip": "随车在中央悬浮扶手下层储物托盘放置弹簧钨钢破窗器，触手可及。"
+      },
+      "submersionGuide": [
+        "黄金 0–5 秒：入水瞬间低压电尚未短路，立即解开安全带，优先按下四门车窗一键降窗并解锁中控锁。",
+        "黄金 5–15 秒：若全车断电车窗停摆，切勿猛踹前风挡（双层夹胶无法踹碎），立即拉动本车机械应急门把手；水压顶门时深吸一口气配合推门。",
+        "黄金 15–30 秒：水压封门推不开时，用钨钢弹簧破窗器（或拔下头枕金属插杆撬窗框下沿）猛击单层钢化侧窗四角边缘，玻璃呈颗粒状碎裂后顺水流游出。"
+      ],
+      "scenarios": [
+        "submersion-glass",
+        "frozen-handle",
+        "trunk-childlock"
+      ],
+      "tags": [
+        "800V全球轿跑SUV",
+        "连拉2次纯机械",
+        "按前翘后外把手",
+        "前夹胶后钢化"
+      ],
+      "keywords": [
+        "Kia",
+        "EV6",
+        "EV9",
+        "起亚",
+        "ICCU",
+        "flush handle",
+        "E-GMP"
+      ]
+    },
+    {
+      "id": "ford-mustang-mach-e",
+      "brand": "Ford 福特",
+      "name": "Ford Mustang Mach-E",
+      "pinyin": "ford mustang mache fute dianma",
+      "category": "家用SUV",
+      "bodyStyle": "suv",
+      "gbStandardNote": "无传统外门把手（B/C 柱 E-Latch 电子圆键）典型代表，车内扶手凹槽内嵌二段机械拨把。",
+      "exteriorHandle": {
+        "type": "pocket-semi",
+        "label": "B/C 柱 E-Latch 电子圆键 + 前门迷你勾手 (Pillar E-Latch Button)",
+        "shortTag": "内抠微动开关",
+        "rescueRating": "warning",
+        "zoneId": "exterior-front-handle",
+        "position": [
+          0.91,
+          0.85,
+          0.16
+        ],
+        "frozenCrashBehavior": "12V 彻底亏电或断电时 B/C 柱电子按键完全失效，车门无法从外部按开！外部救援必须破拆后排钢化侧窗从车内拉扶手机械拨把（车主日常需通过前保跳线柱搭电）。",
+        "outsideOpenSteps": [
+          "有低压电时按压 B/C 柱发光圆键，门锁自动弹开一道缝再扣前门小勾手拉开",
+          "碰撞断电死锁时：外部救援切勿狂按 B 柱失效圆键，立即击碎【后排单层钢化侧窗四角】伸手拉车内扶手机械拉手！"
+        ]
+      },
+      "frontRelease": {
+        "zoneId": "front-armrest-lever",
+        "position": [
+          0.78,
+          0.69,
+          0.56
+        ],
+        "pullVector": [
+          0,
+          0.24,
+          0
+        ],
+        "mechanismType": "armrest-front-lever",
+        "mechanismLabel": "扶手前端上提机械拨片",
+        "shortTag": "扶手前上提拨片",
+        "label": "主驾扶手凹槽内后方嵌入式二段机械拉把",
+        "steps": [
+          "四指伸入车门扶手内侧凹槽（日常拉门同一位置）",
+          "不要只轻勾一段电控行程，向后上方【用力拉满全部机械行程】即可纯机械脱扣推门！"
+        ],
+        "difficulty": 2,
+        "blindFindability": "虽然位置在扶手后半段略特别，但与日常下车手势一致，用力拉到底即纯机械解锁！"
+      },
+      "rearRelease": {
+        "zoneId": "rear-armrest-lever",
+        "position": [
+          0.78,
+          0.65,
+          -0.4
+        ],
+        "pullVector": [
+          -0.12,
+          0.2,
+          0
+        ],
+        "mechanismType": "armrest-front-lever",
+        "mechanismLabel": "扶手前端上提机械拨片",
+        "shortTag": "扶手前上提拨片",
+        "label": "后门扶手凹槽内嵌入式二段机械拉把",
+        "steps": [
+          "手指伸入后门扶手凹槽拉手，向后上方大力拉到底越过电控段直接机械开门"
+        ],
+        "difficulty": 2,
+        "hiddenCoverWarning": false,
+        "requiresTwoPulls": false,
+        "warning": "无外把手设计曾多次引发“12V 没电幼童被锁车外打不开”新闻！切记外部断电无法按键开门，紧急救援认准后排钢化窗四角破拆！"
+      },
+      "trunkRelease": {
+        "zoneId": "trunk-emergency-latch",
+        "position": [
+          0,
+          0.66,
+          -1.96
+        ],
+        "pullVector": [
+          -0.2,
+          0.06,
+          0
+        ],
+        "location": "掀背尾门内护板锁扣检修盖内机械拨杆",
+        "canFoldRearSeat": true,
+        "steps": [
+          "放倒后排 4/6 靠背爬入尾箱，抠开尾门饰板下方检修小盖拨动锁舌推开尾门"
+        ]
+      },
+      "glassSpec": {
+        "frontSide": "laminated",
+        "rearSide": "tempered",
+        "roof": "laminated",
+        "framelessDoors": false,
+        "bestStrikeTarget": "前排配备 SoundScreen 双层声学夹胶玻璃（难砸！），后排侧窗为单层钢化玻璃！内外紧急破窗务必瞄准【后排侧窗四角】！",
+        "toolTip": "前备厢（Frunk）内还配有美规夜光逃生按键；座舱内请常备重型钨钢破窗器。"
+      },
+      "submersionGuide": [
+        "黄金 0–5 秒：入水瞬间低压电尚未短路，立即解开安全带，优先按下四门车窗一键降窗并解锁中控锁。",
+        "黄金 5–15 秒：若全车断电车窗停摆，切勿猛踹前风挡（双层夹胶无法踹碎），立即拉动本车机械应急门把手；水压顶门时深吸一口气配合推门。",
+        "黄金 15–30 秒：水压封门推不开时，用钨钢弹簧破窗器（或拔下头枕金属插杆撬窗框下沿）猛击单层钢化侧窗四角边缘，玻璃呈颗粒状碎裂后顺水流游出。"
+      ],
+      "scenarios": [
+        "submersion-glass",
+        "frozen-handle",
+        "trunk-childlock"
+      ],
+      "tags": [
+        "B柱E-Latch无外把手",
+        "扶手二段机械拉把",
+        "12V锁车热点",
+        "前夹胶后钢化"
+      ],
+      "keywords": [
+        "Ford",
+        "Mustang",
+        "Mach-E",
+        "电马",
+        "福特",
+        "E-Latch",
+        "12V lockout"
       ]
     }
   ]

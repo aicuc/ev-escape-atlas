@@ -5,6 +5,7 @@ import test from 'node:test';
 import { fileURLToPath } from 'node:url';
 
 import * as sdk from '../src/lib/index.js';
+import { UI_STRINGS, localizeVehicle } from '../src/ui/i18n.js';
 
 const ROOT_DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -24,8 +25,17 @@ function assertValidCoord(coord, label) {
   assert.ok(z >= -2.35 && z <= 2.35, `${label} Z=${z} out of EV cabin length bounds`);
 }
 
-test('Dataset contains 30+ mainstream EV & ride-hail models with complete schemas', () => {
-  assert.ok(sdk.vehicles.length >= 30, `Expected >= 30 vehicles, got ${sdk.vehicles.length}`);
+test('Dataset contains 36 global & domestic EV models with complete schemas', () => {
+  assert.equal(sdk.vehicles.length, 36, `Expected 36 vehicles, got ${sdk.vehicles.length}`);
+
+  for (const globalId of [
+    'rivian-r1s-r1t',
+    'hyundai-ioniq-5',
+    'kia-ev6',
+    'ford-mustang-mach-e',
+  ]) {
+    assert.ok(sdk.getVehicle(globalId), `Missing global EV model: ${globalId}`);
+  }
 
   const seenIds = new Set();
   for (const v of sdk.vehicles) {
@@ -114,6 +124,14 @@ test('Search ranking & scenario filters resolve exact models, pinyin, and pain-p
   const laminatedCars = sdk.searchVehicles('夹胶玻璃');
   assert.ok(laminatedCars.length >= 8);
 
+  // Global & English search queries
+  assert.equal(sdk.searchVehicles('Rivian')[0].id, 'rivian-r1s-r1t');
+  assert.equal(sdk.searchVehicles('IONIQ')[0].id, 'hyundai-ioniq-5');
+  assert.equal(sdk.searchVehicles('EV6')[0].id, 'kia-ev6');
+  assert.equal(sdk.searchVehicles('Mach-E')[0].id, 'ford-mustang-mach-e');
+  assert.ok(sdk.searchVehicles('laminated').length >= 15);
+  assert.ok(sdk.searchVehicles('rubber mat').some((v) => v.id === 'tesla-model-y'));
+
   const favFiltered = sdk.searchVehicles('', {
     favoritesOnly: true,
     favoriteIds: ['byd-yuan-plus', 'denza-d9'],
@@ -188,4 +206,19 @@ test('Public Library SDK & TypeScript declarations expose Web Component and Scen
 
   const dtsPath = path.join(ROOT_DIR, 'src', 'lib', 'index.d.ts');
   assert.ok(fs.existsSync(dtsPath), 'TypeScript declaration file src/lib/index.d.ts must exist');
+});
+
+test('Bilingual EN/ZH i18n localizes all 36 EVs and UI dictionaries cleanly', () => {
+  assert.deepEqual(Object.keys(UI_STRINGS.zh), Object.keys(UI_STRINGS.en));
+
+  for (const rawV of sdk.vehicles) {
+    const enV = localizeVehicle(rawV, 'en');
+    assert.ok(enV.name && !/[\u4e00-\u9fa5]/.test(enV.name), `${rawV.id} English name has CJK: ${enV.name}`);
+    assert.ok(enV.category && !/[\u4e00-\u9fa5]/.test(enV.category), `${rawV.id} English category has CJK`);
+    assert.ok(enV.frontRelease.label.length > 8);
+    assert.ok(enV.rearRelease.label.length > 8);
+    assert.ok(enV.frontRelease.steps.length >= 1);
+    assert.ok(enV.rearRelease.steps.length >= 1);
+    assert.ok(enV.submersionGuide.length === 3);
+  }
 });

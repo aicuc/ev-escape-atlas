@@ -1,142 +1,136 @@
-# 破门 (PoMen) · 3D 新能源车断电应急开门与破窗逃生速查图谱
+<div align="center">
 
-**PoMen — Interactive 3D EV Emergency Mechanical Release, Cabin Escape & Glass Strike Atlas**
+# 🚨 破门 (PoMen) · 3D 新能源车断电应急逃生图谱
 
-[![Live Demo](https://img.shields.io/badge/Live_Demo-aicuc.github.io%2Fev--escape--atlas-ff5a1f?style=flat-square)](https://aicuc.github.io/ev-escape-atlas/)
-[![License: MIT](https://img.shields.io/badge/License-MIT-10b981?style=flat-square)](./LICENSE)
-[![Zero Dependencies](https://img.shields.io/badge/Runtime_Deps-Zero_(Pure_ESM_%2B_Three.js)-22d3ee?style=flat-square)](./package.json)
-[![GB 48001—2026](https://img.shields.io/badge/Safety_Ref-GB_48001—2026-f59e0b?style=flat-square)](#背景与痛点--why-pomen)
+**Interactive 3D EV Emergency Mechanical Release, Cabin Escape & Glass Strike Atlas**
 
-> **在线体验 (Live Interactive HUD)**：[**https://aicuc.github.io/ev-escape-atlas/**](https://aicuc.github.io/ev-escape-atlas/)
+**[🇺🇸 English Documentation](./README.en.md)** · **[🇨🇳 简体中文文档](./README.md)** · **[🚀 在线体验 (中文)](https://aicuc.github.io/ev-escape-atlas/)** · **[🌍 Live Demo (EN)](https://aicuc.github.io/ev-escape-atlas/?lang=en)**
 
----
+[![Live Demo](https://img.shields.io/badge/Live_HUD-aicuc.github.io%2Fev--escape--atlas-ff5a1f?style=flat-square)](https://aicuc.github.io/ev-escape-atlas/)
+[![GitHub Stars](https://img.shields.io/github/stars/aicuc/ev-escape-atlas?style=flat-square&color=f59e0b)](https://github.com/aicuc/ev-escape-atlas/stargazers)
+[![CI](https://github.com/aicuc/ev-escape-atlas/actions/workflows/ci.yml/badge.svg)](https://github.com/aicuc/ev-escape-atlas/actions/workflows/ci.yml)
+[![Web Component](https://img.shields.io/badge/Web_Component-%3Cev--escape--atlas%3E-22d3ee?style=flat-square)](./examples/embed-demo.html)
+[![Zero Dependencies](https://img.shields.io/badge/Runtime_Deps-Zero_(Pure_ESM_%2B_Three.js)-10b981?style=flat-square)](./package.json)
+[![License: MIT](https://img.shields.io/badge/License-MIT-94a3b8?style=flat-square)](./LICENSE)
 
-## 背景与痛点 / Why PoMen?
+<br />
 
-在新能源汽车碰撞起火、暴雨积水落水或严寒冰封导致 **12V/低压系统全车断电** 的突发场景下，乘员往往只有 **黄金 15–30 秒** 的自救窗口。然而在日常通勤与网约车出行中，三大认知盲区频繁引发险情（也是国家标准 **GB 48001—2026《汽车车门把手安全技术要求》** 重点整治的安全痛点）：
+<a href="https://aicuc.github.io/ev-escape-atlas/">
+  <img src="./assets/preview.png" alt="破门 PoMen — 3D EV Emergency Escape Atlas Tactical HUD" width="100%" />
+</a>
 
-1. **机械应急解锁位置高度碎片化且隐蔽**：部分车型日常依赖电控微动按键开门，断电后机械拉手有的在**扶手前端拨片**，有的在**门板储物格内侧**，有的伪装成**音响顶旋转拨盘**，更有大量车型的后排应急拉索深藏在**车门最下方水杯储物槽防滑橡胶垫与塑料盲盖下方**——浓烟与黑夜中极难凭本能摸到。
-2. **双层夹胶隔音玻璃无法被普通安全锤一击敲碎**：越来越多中高端电车前后侧窗采用**双层夹胶隔音玻璃（Laminated Glass）**，中间夹有高韧性 PVB 胶膜，普通小尖锤或头枕插杆敲击只会产生蛛网裂纹而不会散落，盲目砸错车窗将直接耗尽逃生时间。
-3. **网约车单侧儿童安全锁与隐藏式外门把手卡滞**：高频网约车司机常为防“开门杀”锁死单侧儿童锁，断电时乘客若死磕单门而不懂得跨排或走尾箱通道，极易错失良机。
+*零外部运行时依赖 · 覆盖 36 款全球热门电车与高频网约车 · 支持中英双语实时切换 · 一键导出 2x 高清车载逃生卡*
 
-**破门 (PoMen)** 将 **32 款中国市场最高频的新能源私家车与网约车** 浓缩进一套零外部依赖的 **3D 战术救援交互座舱** 与可安装的 `<ev-escape-atlas>` Web Component 组件库中，用 30 秒交互演练替代枯燥文字说明书。
-
----
-
-## 核心特性 / Key Features
-
-- **交互式 3D 剖视电车座舱 (`src/scene/`)**：纯原生 Three.js 过程化建模的四门铰链/MPV 侧滑门、可掀开门槽底部橡胶防滑垫与红色拉索、可放倒后排座椅、可掀起电动尾门、头枕双金属插杆及 3D 方向施力矢量箭头。
-- **玻璃材质三维靶区可视化**：单层钢化侧窗自动点亮 **翠绿色四角破窗靶标 (`⌜ ⌝ ⌞ ⌟`)**，双层夹胶隔音侧窗则以 **猩红色交叉警戒线 (`✕`)** 直观预警“安全锤难破”。
-- **3 种战术渲染模式 + 5 大预设机位**：支持 `战术救援 (tactical)`、`LiDAR 透视 (xray)`、`工程制图 (blueprint)` 切换，以及 `全景座舱`、`主驾门板`、`后排逃生`、`车窗击碎区`、`尾箱逃生` 一键运镜。
-- **⏱️ 黄金 15 秒断电逃生盲测 (`#drillToggleBtn`)**：随机生成“夜间网约车追尾断电”等高压场景，隐藏全部提示标签，在 15 秒倒计时内检验你是否会误按失效电控键，并实时计算反应耗时、三维点击空间误差（米）与 3D 青色纠偏矢量线。
-- **32 款实车结构化逃生图谱 (`data/ev-escape-atlas.json`)**：支持车型名、品牌、拼音缩写（如 `my`、`su7`、`byd`、`aion`）及痛点词（`网约车`、`胶垫`、`夹胶玻璃`、`儿童锁`、`无框`）毫秒级检索，支持 `★ 常用车型收藏` 与 `?car=tesla-model-y&zone=rear&mode=xray` 深链分享。
-- **零外部运行时依赖 & `<ev-escape-atlas>` Web Component**：一行自定义 HTML 标签即可嵌入驾校安全科普、网约车平台安全课堂或汽车评测文章。
+</div>
 
 ---
 
-## 收录车型一览 / Covered 32 EV & Ride-Hail Fleet
+## 为什么需要「破门 PoMen」？
 
-| 分类 | 收录车型（共 32 款） |
+在新能源汽车碰撞起火、暴雨积水落水或严寒冰封导致 **12V 低压系统全车断电** 的紧急时刻，车内乘员往往只有 **黄金 15–30 秒** 的逃生窗口。然而日常乘车与网约车出行中存在三大致命盲区（亦是国家强制性标准 **GB 48001—2026《汽车车门把手安全技术要求》** 重点规范的核心痛点）：
+
+1. **机械应急开关位置高度碎片化且隐蔽**：电子按键失效后，不同品牌电车的纯机械解锁有的在**扶手前端拨片**（Tesla 前排），有的在**门板储物格内侧壁**（小米 SU7），有的伪装成**圆形高音喇叭顶部的旋转拨盘**（比亚迪 元PLUS），更有大量车型后排拉索深藏在**车门最底部水杯槽防滑橡胶垫或紧卡扣饰板下方**（Model Y、Rivian R1S、极氪 007、MONA M03、深蓝 S07 等）——浓烟黑夜中几乎无法凭直觉盲摸到。
+2. **双层夹胶隔音玻璃让普通安全锤失效**：越来越多车型采用**双层声学夹胶侧窗（Laminated Glass）**，中间 PVB 胶膜韧性极强，普通安全锤或头枕插杆敲击仅裂成蛛网而不会散落，砸错车窗将直接耗尽黄金逃生时间。
+3. **网约车单侧儿童安全锁与隐藏外把手断电锁死**：高频网约车司机常开启单侧儿童锁防“开门杀”，断电时若死磕单门而不懂跨排或放倒后排走尾箱，极易延误逃生。
+
+---
+
+## v1.1.0 核心能力亮点
+
+- **🚘 36 款全球与国内高频新能源车库 (`src/data/vehicles.js`)**：涵盖 **Tesla、Rivian R1S/R1T、Hyundai IONIQ 5、Kia EV6、Ford Mustang Mach-E、小米 SU7、比亚迪全系、广汽埃安、问界、理想、极氪、小鹏、蔚来、大众 ID、腾势 D9 MPV** 等 36 款高频车型。
+- **🎯 可动 3D 剖视电车座舱 (`src/scene/`)**：纯 Three.js 过程化建模的四门铰链弹开、MPV 侧滑门滑移、门槽防滑胶垫掀起露出红色拉索、后排靠背放倒与电动尾门掀开，配合 **翠绿四角钢化击碎靶标** 与 **猩红双层夹胶交叉警戒线**。
+- **⏱️ 黄金 15 秒断电逃生盲测 (`#drillToggleBtn`)**：随机进入高压断电场景，隐藏全部提示，实测你是否会误触失效电控键，并输出反应时间、三维误差（米）与 3D 青色纠偏矢量线。
+- **🪪 2x Retina 车载应急逃生卡导出 (`PNG`)**：一键生成 `1200×1600` 高清战术对比逃生卡（含俯视座舱雷达图、前后排步骤、玻璃材质核验与落水 30 秒铁律），方便车主保存至手机相册或打印放进扶手箱。
+- **🎬 自动巡检 (`Auto Tour`) + 🌐 中/英双语秒切 (`?lang=en`)**：一键巡检全车五大逃生分区，支持 URL 参数 `?car=rivian-r1s-r1t&zone=rear&mode=xray&lang=en` 直达分享。
+- **➕ 零代码「贡献新车型」向导 (`Add My EV Wizard`)**：在网页内填写实车机械解锁位置与玻璃类型，实时生成符合 Schema 的 JSON 片段，支持一键复制、一键 Fork 编辑 `vehicles.js` 或一键提交预填 GitHub Issue！
+
+---
+
+## 收录的 36 款全球与主流车型
+
+| 分类 | 收录车型（共 36 款） |
 | :--- | :--- |
-| **网约车高频** | 比亚迪 秦PLUS EV、广汽埃安 AION S、广汽埃安 AION Y、比亚迪 海豚、红旗 E-QM5 |
-| **家用 SUV** | Tesla Model Y、问界 M7、问界 M9、理想 L6、理想 L7 / L8 / L9、比亚迪 元PLUS、小鹏 G6、蔚来 ES6、智界 R7、深蓝 S07、零跑 C11、零跑 C10、大众 ID.3 / ID.4 |
-| **纯电轿车** | Tesla Model 3 焕新版、小米 SU7、比亚迪 汉 EV、比亚迪 海鸥、比亚迪 海豹、极氪 001、极氪 007、小鹏 MONA M03、小鹏 P7+、蔚来 ET5 / ET5T、领克 Z10、宝马 i3 / iX3、阿维塔 12 |
-| **家用 / 商务 MPV** | 腾势 D9 MPV |
+| **网约车高频 (Ride-Hail)** | 比亚迪 秦PLUS EV、广汽埃安 AION S、广汽埃安 AION Y、比亚迪 海豚、红旗 E-QM5 |
+| **全球与家用 SUV (Global & Family SUV)** | Tesla Model Y、**Rivian R1S / R1T**、**Hyundai IONIQ 5**、**Kia EV6**、**Ford Mustang Mach-E**、问界 M7、问界 M9、理想 L6、理想 L7/L8/L9、比亚迪 元PLUS (ATTO 3)、小鹏 G6、蔚来 ES6、智界 R7、深蓝 S07、零跑 C11、零跑 C10、大众 ID.3 / ID.4 |
+| **纯电轿车 (Electric Sedan)** | Tesla Model 3 焕新版、小米 SU7、比亚迪 汉 EV、比亚迪 海鸥、比亚迪 海豹、极氪 001、极氪 007、小鹏 MONA M03、小鹏 P7+、蔚来 ET5 / ET5T、领克 Z10、宝马 i3 / iX3、阿维塔 12 |
+| **商务与家用 MPV** | 腾势 D9 MPV |
 
 ---
 
-## 快速开始 / Quick Start
+## 快速运行与本地开发
 
-环境要求：**Node.js >= 20**（零 `npm install` 第三方包依赖，开箱即用）。
+环境要求：**Node.js >= 20**（零第三方 `node_modules` 运行时依赖，克隆即跑）。
 
 ```bash
+git clone https://github.com/aicuc/ev-escape-atlas.git
+cd ev-escape-atlas
+
 # 启动本地开发服务器 (默认 http://127.0.0.1:4180/)
 npm start
 
-# 重新导出结构化 JSON 数据集 (data/ev-escape-atlas.json)
+# 重新构建导出 data/ev-escape-atlas.json
 npm run build:data
 
-# 校验 HTML 入口资源、importmap、相对模块引用与 JS 语法
+# 静态链接、importmap、ES 模块与语法完整性检查
 npm run check
 
-# 运行单元测试套件 (数据集、搜索排序、3D 门板运动学与 SDK 导出)
+# 运行自动化单元测试套件
 npm test
 ```
 
 ---
 
-## 嵌入 `<ev-escape-atlas>` Web Component / Library Usage
+## 🍴 3 分钟提交你的第一个车型 PR（Why Fork?）
 
-### 1. HTML 自定义元素嵌入
+发现你的爱车或最新改款车型还未收录？无需阅读复杂代码，3 分钟即可成为开源贡献者：
+
+1. 打开在线应用点击右上角 **`➕ 贡献车型 (Add EV)`**，根据实车《用户手册》及车窗左下角 3C 标（`TEMPERED` 钢化 / `LAMINATED` 夹胶）选择对应区域；
+2. 点击 **`📋 复制 JSON 片段`**，然后点击 **`🍴 Fork 并编辑 vehicles.js`** 将条目粘贴至 `src/data/vehicles.js` 的 `RAW_VEHICLES` 数组末尾；
+3. 运行 `npm run build:data && npm test` 确认通过后发起 Pull Request（或直接点击向导中的 **`📝 一键提交预填 GitHub Issue`**）！详见 [`CONTRIBUTING.md`](./CONTRIBUTING.md)。
+
+---
+
+## `<ev-escape-atlas>` Web Component 与数据 SDK
 
 ```html
 <script type="importmap">
-  {
-    "imports": {
-      "three": "./src/vendor/three.module.js"
-    }
-  }
+  { "imports": { "three": "./src/vendor/three.module.js" } }
 </script>
 <script type="module" src="./src/lib/ev-escape-viewer.js"></script>
 
-<ev-escape-atlas
-  vehicle="tesla-model-y"
-  zone="rear"
-  mode="tactical"
-></ev-escape-atlas>
+<ev-escape-atlas vehicle="rivian-r1s-r1t" zone="rear" mode="xray"></ev-escape-atlas>
 ```
-
-完整双实例嵌入示例请见 [`examples/embed-demo.html`](./examples/embed-demo.html)。
-
-### 2. 纯数据 SDK 调用 (`pomen-ev-escape-atlas/data`)
 
 ```js
-import {
-  getVehicle,
-  searchVehicles,
-  filterByScenario,
-  ESCAPE_SCENARIOS,
-} from 'pomen-ev-escape-atlas/data';
+import { getVehicle, searchVehicles, filterByScenario } from 'pomen-ev-escape-atlas/data';
 
-const su7 = getVehicle('xiaomi-su7');
-console.log(su7.frontRelease.label); // "主驾门板下方储物格内侧独立机械拉手"
-
-// 检索所有后门拉索藏于储物槽胶垫下的车型
-const hiddenCordCars = filterByScenario('rear-hidden');
-const searchHits = searchVehicles('夹胶玻璃');
+const car = getVehicle('xiaomi-su7');
+const hiddenRearCars = filterByScenario('rear-hidden');
+const laminatedHits = searchVehicles('laminated');
 ```
 
 ---
 
-## 目录结构 / Repository Structure
+## 🌌 开放交互式 3D 与可视化图谱矩阵 (Open Interactive Atlas Ecosystem)
 
-```text
-ev-escape-atlas/
-├── index.html                  # 主战术救援 HUD 应用入口 (100dvh 零外层滚动)
-├── data/
-│   └── ev-escape-atlas.json    # 确定性导出的 32 车逃生数据集 JSON
-├── examples/
-│   └── embed-demo.html         # <ev-escape-atlas> Web Component 独立嵌入演示
-├── src/
-│   ├── data/                   # 3D 分区坐标定义、32 车档案与纯 JS 检索 SDK
-│   ├── scene/                  # 过程化可动 3D 电车座舱 (car-model.js) 与 Three.js 舞台
-│   ├── ui/                     # HUD 主控制器、15 秒盲测引擎与深链分享逻辑
-│   ├── lib/                    # <ev-escape-atlas> 自定义组件、SDK 聚合导出与 .d.ts 类型
-│   ├── styles/                 # 战术碳纤橙青主题样式表 (含 <=900px 移动适配)
-│   └── vendor/                 # 本地打包的 Three.js 与 OrbitControls ES 模块
-├── scripts/                    # build-data.mjs / check-integrity.mjs / dev-server.mjs
-└── tests/                      # node:test 自动化测试套件 (atlas.test.mjs)
-```
+本项目隶属于零依赖、高精度的开源交互科普图谱系列，欢迎 Star 与探索同系列项目：
+
+| 项目名称 | 领域与核心问题 | 在线体验与源码仓库 |
+| :--- | :--- | :--- |
+| **🚨 破门 PoMen** | **3D 新能源车断电应急开门与破窗逃生图谱**（36 款车型机械拉索定位、夹胶玻璃预警与 15 秒盲测） | [GitHub](https://github.com/aicuc/ev-escape-atlas) · [Live Demo](https://aicuc.github.io/ev-escape-atlas/) |
+| **🪡 观穴 GuanXue** | **3D 中医经络与 361 穴位骨骼透视定位图谱**（同身寸骨度折量、经脉循行与 `<acupoint-viewer>` 组件） | [GitHub](https://github.com/aicuc/3d-acupoint-atlas) · [Live Demo](https://aicuc.github.io/3d-acupoint-atlas/) |
+| **🧱 透壁 TouBi** | **3D 家居墙体管线透视与打孔安全避障实验室**（水电暗管走向模拟、承重墙识别与钻孔风险探测） | [GitHub](https://github.com/aicuc/home-xray-lab) · [Live Demo](https://aicuc.github.io/home-xray-lab/) |
+| **💊 辨药 BianYao** | **家庭常备 OTC 药物成分叠加与冲突避坑雷达**（感冒药对乙酰氨基酚过量预警与多药同服矩阵） | [GitHub](https://github.com/aicuc/otc-conflict-radar) · [Live Demo](https://aicuc.github.io/otc-conflict-radar/) |
+| **🏯 观构 GuanGou** | **3D 中国古建筑斗拱榫卯拆解与力学传力图谱**（交互式爆炸拆解、铺作层演进与无钉抗震结构可视化） | [GitHub](https://github.com/aicuc/dougong-3d-atlas) · [Live Demo](https://aicuc.github.io/dougong-3d-atlas/) |
 
 ---
 
-## ⚠️ 安全免责声明 / Safety Disclaimer
+## ⚠️ 安全免责声明 (Safety Disclaimer)
 
-- **中文声明**：本项目（破门 PoMen）系开源公共安全科普与静态认知演练工具，不构成汽车制造商官方维修或救援指导。同一车型的不同年款（如 2023 前老款与焕新版）、生产批次及选装包（如双层夹胶静音玻璃选装包、全自动电动门）在机械解锁位置和玻璃材质上可能存在差异。**请车主与乘员务必在车辆安全驻车状态下，对照随车《用户手册》及车窗左下角 3C 认证标识（`TEMPERED` 钢化 / `LAMINATED` 夹胶）核实实车结构，切勿在车辆行驶过程中拉动机械应急开关！**
-- **English Disclaimer**: *PoMen* is an open-source educational preparedness atlas intended strictly for safety awareness when safely parked. Emergency mechanical release mechanisms and window glazing specifications (`TEMPERED` vs. `LAMINATED`) may vary across model years, trims, and regional production batches. Always consult your specific vehicle's official Owner's Manual and never pull mechanical emergency releases while the vehicle is in motion.
+本图谱仅供公众安全科普与静态演练参考，不构成汽车制造商官方救援指导。同一车型的不同年款、改款批次（如 2023 前老款与焕新版、Gen 1 与 Gen 2）及选装包（如双层声学夹胶玻璃包、全自动电动门）可能存在结构差异。**请务必在车辆安全驻车状态下，对照随车《用户手册》及车窗左下角认证标识（`TEMPERED` / `LAMINATED`）核实实车结构，严禁在车辆行驶过程中拉动机械应急开关！**
 
 ---
 
 ## 开源许可 / License
 
-本项目源码与结构化文档采用 [MIT License](./LICENSE) 开源；内置渲染引擎 `src/vendor/three.module.js` 与 `OrbitControls.js` 遵循 [Three.js MIT License](./licenses/THREE-LICENSE.txt)。
+源码与结构化数据采用 [MIT License](./LICENSE) 开源；内置 `src/vendor/three.module.js` 与 `OrbitControls.js` 遵循 [Three.js MIT License](./licenses/THREE-LICENSE.txt)。

@@ -37,18 +37,27 @@ export function filterByScenario(scenarioId = 'all', sourceList = vehicles) {
 
 function buildSearchCorpus(vehicle) {
   const glassTerms = [
-    vehicle.glassSpec.frontSide === 'laminated' ? '前排双层夹胶玻璃 夹胶窗 难破窗' : '前排单层钢化玻璃 钢化窗',
-    vehicle.glassSpec.rearSide === 'laminated' ? '后排双层夹胶玻璃 全车夹胶' : '后排单层钢化玻璃 易破窗',
-    vehicle.glassSpec.framelessDoors ? '无框车门' : '有框车门',
+    vehicle.glassSpec.frontSide === 'laminated'
+      ? '前排双层夹胶玻璃 夹胶窗 难破窗 laminated acoustic glass'
+      : '前排单层钢化玻璃 钢化窗 tempered glass',
+    vehicle.glassSpec.rearSide === 'laminated'
+      ? '后排双层夹胶玻璃 全车夹胶 all laminated'
+      : '后排单层钢化玻璃 易破窗 rear tempered',
+    vehicle.glassSpec.framelessDoors ? '无框车门 frameless' : '有框车门 framed',
   ].join(' ');
 
   const coverTerms = vehicle.rearRelease.hiddenCoverWarning
-    ? '胶垫 盖板 暗格 隐藏拉索 后排打不开 储物槽底'
-    : '';
+    ? '胶垫 盖板 暗格 隐藏拉索 后排打不开 储物槽底 rubber mat hidden flap cord trim'
+    : 'intuitive lever';
+
+  const catEn =
+    vehicle.category === '网约车高频'
+      ? 'ride-hail taxi uber didi'
+      : vehicle.bodyStyle;
 
   return {
     primary: `${vehicle.id} ${vehicle.name} ${vehicle.brand}`.toLowerCase(),
-    pinyin: `${vehicle.pinyin}`.toLowerCase(),
+    pinyin: `${vehicle.pinyin} ${catEn}`.toLowerCase(),
     tagsAndKeywords: [
       vehicle.category,
       ...vehicle.tags,

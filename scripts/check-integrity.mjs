@@ -107,11 +107,24 @@ function checkBuiltDataset() {
   }
   try {
     const parsed = JSON.parse(fs.readFileSync(jsonPath, 'utf8'));
-    if (!Array.isArray(parsed.vehicles) || parsed.vehicles.length < 30) {
-      fail('data/ev-escape-atlas.json must contain at least 30 EV models');
+    if (!Array.isArray(parsed.vehicles) || parsed.vehicles.length < 36) {
+      fail('data/ev-escape-atlas.json must contain at least 36 EV models');
     }
   } catch (err) {
     fail(`Invalid JSON in data/ev-escape-atlas.json: ${err.message}`);
+  }
+
+  const previewPath = path.join(ROOT_DIR, 'assets', 'preview.png');
+  if (!fs.existsSync(previewPath)) {
+    fail('Missing assets/preview.png social & README hero screenshot');
+  } else if (fs.statSync(previewPath).size < 50 * 1024) {
+    fail('assets/preview.png is unexpectedly small (< 50KB)');
+  }
+
+  for (const docFile of ['README.md', 'README.en.md', 'CONTRIBUTING.md', 'SECURITY.md', 'CHANGELOG.md']) {
+    if (!fs.existsSync(path.join(ROOT_DIR, docFile))) {
+      fail(`Missing required OSS documentation file: ${docFile}`);
+    }
   }
 }
 

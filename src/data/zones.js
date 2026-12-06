@@ -286,9 +286,9 @@ export const ESCAPE_SCENARIOS = [
   {
     id: 'all',
     label: '全部车型',
-    shortLabel: '全部 (32)',
+    shortLabel: '全部 (36)',
     badge: 'ALL',
-    description: '浏览全部 32 款高频网约车与主流家用新能源车型应急解锁档案',
+    description: '浏览全部 36 款全球热门新能源与高频网约车型应急解锁档案',
   },
   {
     id: 'ride-hail',
