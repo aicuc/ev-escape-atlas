@@ -1,0 +1,217 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>破门 PoMen · 3D 新能源车断电应急开门与破窗逃生速查图谱</title>
+    <meta
+      name="description"
+      content="破门 (PoMen) — Interactive 3D EV Emergency Mechanical Release, Cabin Escape & Glass Strike Atlas. 覆盖 32+ 主流新能源与高频网约车断电机械拉索位置、双层夹胶玻璃预警及 15 秒盲测演练。"
+    />
+    <meta name="theme-color" content="#090b10" />
+    <link rel="stylesheet" href="./src/styles/main.css" />
+    <script type="importmap">
+      {
+        "imports": {
+          "three": "./src/vendor/three.module.js"
+        }
+      }
+    </script>
+  </head>
+  <body>
+    <div class="cockpit-shell" id="appRoot">
+      <!-- Top Tactical Rescue Command Bar -->
+      <header class="hud-topbar" role="banner">
+        <div class="brand-cluster">
+          <div class="brand-emblem" aria-hidden="true">
+            <span class="emblem-corner"></span>
+            <span class="emblem-code">PM-30S</span>
+          </div>
+          <div class="brand-titles">
+            <div class="brand-title-row">
+              <h1>破门 <span class="en-tag">PoMen</span></h1>
+              <span class="gb-pill" title="参考 GB 48001—2026《汽车车门把手安全技术要求》安全科普导向">
+                GB 48001—2026 科普参考
+              </span>
+            </div>
+            <p class="brand-subtitle">
+              3D 新能源车断电应急开门与破窗逃生速查图谱 · Golden 15–30s Cabin Escape Atlas
+            </p>
+          </div>
+        </div>
+
+        <div class="topbar-controls">
+          <div class="mode-segmented" role="group" aria-label="3D 视觉渲染模式">
+            <button type="button" class="mode-btn active" data-mode="tactical">战术救援</button>
+            <button type="button" class="mode-btn" data-mode="xray">LiDAR 透视</button>
+            <button type="button" class="mode-btn" data-mode="blueprint">工程制图</button>
+          </div>
+
+          <button type="button" class="drill-cta-btn" id="drillToggleBtn">
+            <span class="drill-pulse-dot" aria-hidden="true"></span>
+            <span>⏱️ 15秒断电逃生盲测</span>
+          </button>
+
+          <button
+            type="button"
+            class="hud-ghost-btn"
+            id="shareRescueBtn"
+            title="复制当前车型应急逃生速查卡与直达链接"
+          >
+            🔗 分享救援卡
+          </button>
+        </div>
+      </header>
+
+      <!-- Mobile Quick Navigation Switcher (<= 900px) -->
+      <nav class="mobile-pane-tabs" aria-label="移动端视图切换">
+        <button type="button" class="mob-tab" data-pane="fleet">🚘 选车型 (<span id="mobCount">32</span>)</button>
+        <button type="button" class="mob-tab active" data-pane="stage">🎯 3D 座舱透视</button>
+        <button type="button" class="mob-tab" data-pane="dossier">📋 逃生步骤卡</button>
+      </nav>
+
+      <!-- 3-Column Zero-Outer-Scroll Tactical Workspace -->
+      <main class="cockpit-main">
+        <!-- Left Panel: Fleet Directory & Scenario Filter -->
+        <aside class="fleet-sidebar" id="fleetPane" aria-label="新能源与网约车型检索目录">
+          <div class="sidebar-search-box">
+            <div class="search-input-wrap">
+              <span class="search-icon" aria-hidden="true">⌕</span>
+              <input
+                type="search"
+                id="vehicleSearchInput"
+                placeholder="搜车型/痛点：Model Y、埃安、胶垫、夹胶..."
+                autocomplete="off"
+                aria-label="搜索车型或逃生痛点关键词"
+              />
+              <kbd class="shortcut-kbd" title="按 / 快速聚焦搜索">/</kbd>
+            </div>
+
+            <div class="filter-meta-bar">
+              <span class="fleet-counter" id="fleetStatsText">32 款高频车型已载入</span>
+              <button
+                type="button"
+                class="fav-filter-btn"
+                id="favFilterBtn"
+                aria-pressed="false"
+                title="仅显示我收藏的常用私家车/网约车"
+              >
+                ★ 常用收藏 (<span id="favCountBadge">0</span>)
+              </button>
+            </div>
+
+            <div class="scenario-pills" id="scenarioPills" role="tablist" aria-label="高频受困场景筛选"></div>
+          </div>
+
+          <div class="scroll-body fleet-list" id="vehicleList" role="listbox" aria-label="车型列表"></div>
+        </aside>
+
+        <!-- Center Panel: Interactive 3D EV Cutaway Stage -->
+        <section class="stage-viewport active-mob-pane" id="stagePane" aria-label="3D 新能源车座舱交互舞台">
+          <div class="canvas-mount" id="canvasContainer"></div>
+
+          <!-- Dynamic SVG Leader Line connecting #hotspotCard to 3D Release Point -->
+          <svg class="leader-svg" id="leaderSvg" aria-hidden="true">
+            <line id="leaderLine" x1="0" y1="0" x2="0" y2="0" />
+            <circle id="leaderTargetDot" cx="0" cy="0" r="5" />
+            <circle id="leaderTargetRing" cx="0" cy="0" r="12" />
+          </svg>
+
+          <!-- Floating Projected 2D Tactical Zone Badges -->
+          <div class="stage-pins-layer" id="stagePinsLayer"></div>
+
+          <!-- Top-Left Live Vehicle Telemetry Overlay -->
+          <div class="stage-telemetry" id="stageTelemetry">
+            <div class="telemetry-head">
+              <span class="telemetry-tag" id="telCategory">家用SUV</span>
+              <strong id="telVehicleName">Tesla Model Y</strong>
+              <span class="telemetry-code" id="telCoord">XYZ [+0.77, +0.35, -0.52]m</span>
+            </div>
+            <div class="telemetry-badges" id="telBadges"></div>
+          </div>
+
+          <!-- Tethered HUD Action Callout Card -->
+          <article class="hotspot-card" id="hotspotCard" aria-live="polite">
+            <div class="hotspot-card-header">
+              <span class="hotspot-zone-pill" id="hotspotZonePill">后排断电解锁</span>
+              <button type="button" class="hotspot-replay-btn" id="replayDoorAnimBtn">
+                ▶ 演示开门动作
+              </button>
+            </div>
+            <h2 class="hotspot-title" id="hotspotTitle">后门下方储物槽底胶垫内机械拉索</h2>
+            <ol class="hotspot-steps" id="hotspotSteps"></ol>
+            <p class="hotspot-warning" id="hotspotWarning"></p>
+          </article>
+
+          <!-- 15-Second Emergency Blind Drill Overlay -->
+          <div class="drill-hud-overlay" id="drillHudOverlay" hidden>
+            <div class="drill-banner">
+              <div class="drill-banner-top">
+                <span class="drill-alert-chip">🚨 黄金 15 秒断电盲测演练</span>
+                <div class="drill-timer-box">
+                  <span class="drill-timer-label">剩余逃生窗口</span>
+                  <strong class="drill-timer-val" id="drillTimerVal">15.0s</strong>
+                </div>
+                <div class="drill-banner-actions">
+                  <button type="button" class="hud-mini-btn" id="drillNextBtn">🎲 换一题</button>
+                  <button type="button" class="hud-mini-btn danger" id="drillExitBtn">✕ 退出</button>
+                </div>
+              </div>
+              <p class="drill-prompt-text" id="drillPromptText"></p>
+              <div class="drill-progress-track">
+                <div class="drill-progress-bar" id="drillProgressBar"></div>
+              </div>
+            </div>
+
+            <div class="drill-result-card" id="drillResultCard" hidden>
+              <div class="drill-result-header">
+                <span class="drill-grade-badge" id="drillGradeBadge">S 级 · 秒速脱困</span>
+                <span class="drill-metrics" id="drillMetricsText">反应耗时 3.2s · 空间误差 0.04m</span>
+              </div>
+              <h3 id="drillResultTitle">精准命中机械解锁机构！</h3>
+              <p id="drillResultDesc"></p>
+              <div class="drill-result-actions">
+                <button type="button" class="drill-cta-btn compact" id="drillRetryRandomBtn">
+                  ⚡ 再测下一辆高频车型
+                </button>
+                <button type="button" class="hud-ghost-btn compact" id="drillInspectBtn">
+                  查看该车完整逃生档案
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Bottom Camera & Cabin Escape Zone Bar -->
+          <div class="camera-dock" role="toolbar" aria-label="3D 视角与逃生分区切换">
+            <button type="button" class="cam-btn" data-preset="cabin" data-area="exterior">
+              <span class="cam-idx">00</span>全景座舱
+            </button>
+            <button type="button" class="cam-btn" data-preset="front-door" data-area="front">
+              <span class="cam-idx">01</span>主驾门板
+            </button>
+            <button type="button" class="cam-btn active" data-preset="rear-door" data-area="rear">
+              <span class="cam-idx">02</span>后排逃生
+            </button>
+            <button type="button" class="cam-btn" data-preset="glass" data-area="glass">
+              <span class="cam-idx">03</span>车窗击碎区
+            </button>
+            <button type="button" class="cam-btn" data-preset="trunk" data-area="trunk">
+              <span class="cam-idx">04</span>尾箱逃生
+            </button>
+          </div>
+        </section>
+
+        <!-- Right Panel: Detailed Vehicle Escape Dossier -->
+        <aside class="escape-dossier" id="dossierPane" aria-label="当前车型应急逃生详细档案">
+          <div class="dossier-header" id="dossierHeader"></div>
+          <div class="scroll-body dossier-body" id="dossierBody"></div>
+        </aside>
+      </main>
+
+      <!-- Toast Notification -->
+      <div class="hud-toast" id="hudToast" role="status" aria-live="polite" hidden></div>
+    </div>
+
+    <script type="module" src="./src/ui/app.js"></script>
+  </body>
+</html>

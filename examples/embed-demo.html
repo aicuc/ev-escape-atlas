@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>&lt;ev-escape-atlas&gt; Web Component Embed Demo · 破门 PoMen</title>
+    <script type="importmap">
+      {
+        "imports": {
+          "three": "../src/vendor/three.module.js"
+        }
+      }
+    </script>
+    <style>
+      body {
+        margin: 0;
+        padding: 32px 20px;
+        background: #090b10;
+        color: #f1f5f9;
+        font-family: 'PingFang SC', 'Microsoft YaHei', sans-serif;
+      }
+      .demo-wrap {
+        max-width: 960px;
+        margin: 0 auto;
+      }
+      h1 {
+        margin: 0 0 8px;
+        font-size: 22px;
+      }
+      p {
+        margin: 0 0 20px;
+        color: #94a3b8;
+        font-size: 14px;
+      }
+      .grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(380px, 1fr));
+        gap: 20px;
+      }
+      ev-escape-atlas {
+        height: 420px;
+      }
+      pre {
+        margin-top: 24px;
+        padding: 14px;
+        background: #111622;
+        border: 1px solid rgba(148, 163, 184, 0.2);
+        border-radius: 6px;
+        color: #22d3ee;
+        font-size: 12.5px;
+        overflow-x: auto;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="demo-wrap">
+      <h1>破门 (PoMen) · &lt;ev-escape-atlas&gt; 嵌入式组件演示</h1>
+      <p>零外部依赖，一行自定义标签即可在驾校培训页、网约车乘客安全须知或汽车媒体评测中嵌入 3D 断电逃生透视图。</p>
+
+      <div class="grid">
+        <ev-escape-atlas vehicle="tesla-model-y" zone="rear" mode="tactical"></ev-escape-atlas>
+        <ev-escape-atlas vehicle="xiaomi-su7" zone="front" mode="xray"></ev-escape-atlas>
+      </div>
+
+      <pre><code>&lt;script type="module" src="./src/lib/ev-escape-viewer.js"&gt;&lt;/script&gt;
+&lt;ev-escape-atlas vehicle="tesla-model-y" zone="rear" mode="tactical"&gt;&lt;/ev-escape-atlas&gt;</code></pre>
+    </div>
+
+    <script type="module" src="../src/lib/ev-escape-viewer.js"></script>
+  </body>
+</html>

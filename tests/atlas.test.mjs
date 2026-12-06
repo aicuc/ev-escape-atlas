@@ -1,0 +1,191 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
+import test from 'node:test';
+import { fileURLToPath } from 'node:url';
+
+import * as sdk from '../src/lib/index.js';
+
+const ROOT_DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+
+const VALID_CATEGORIES = new Set(['网约车高频', '家用SUV', '纯电轿车', '家用MPV']);
+const VALID_BODY_STYLES = new Set(['suv', 'sedan', 'mpv']);
+const VALID_GLASS = new Set(['tempered', 'laminated']);
+
+function assertValidCoord(coord, label) {
+  assert.ok(Array.isArray(coord) && coord.length === 3, `${label} must be a [x,y,z] tuple`);
+  const [x, y, z] = coord;
+  assert.ok(
+    Number.isFinite(x) && Number.isFinite(y) && Number.isFinite(z),
+    `${label} coordinates must be finite`
+  );
+  assert.ok(x >= -0.98 && x <= 0.98, `${label} X=${x} out of EV cabin width bounds`);
+  assert.ok(y >= 0.08 && y <= 1.56, `${label} Y=${y} out of EV cabin height bounds`);
+  assert.ok(z >= -2.35 && z <= 2.35, `${label} Z=${z} out of EV cabin length bounds`);
+}
+
+test('Dataset contains 30+ mainstream EV & ride-hail models with complete schemas', () => {
+  assert.ok(sdk.vehicles.length >= 30, `Expected >= 30 vehicles, got ${sdk.vehicles.length}`);
+
+  const seenIds = new Set();
+  for (const v of sdk.vehicles) {
+    assert.ok(v.id && /^[a-z0-9-]+$/.test(v.id), `Invalid vehicle id: ${v.id}`);
+    assert.ok(!seenIds.has(v.id), `Duplicate vehicle id: ${v.id}`);
+    seenIds.add(v.id);
+
+    assert.equal(sdk.getVehicle(v.id), v);
+    assert.equal(sdk.vehiclesById[v.id], v);
+
+    assert.ok(v.brand.length > 0, `${v.id} missing brand`);
+    assert.ok(v.name.length > 0, `${v.id} missing name`);
+    assert.ok(VALID_CATEGORIES.has(v.category), `${v.id} invalid category: ${v.category}`);
+    assert.ok(VALID_BODY_STYLES.has(v.bodyStyle), `${v.id} invalid bodyStyle: ${v.bodyStyle}`);
+
+    // Exterior handle check
+    assert.ok(
+      v.exteriorHandle.type in sdk.EXTERIOR_HANDLE_TYPES,
+      `${v.id} invalid exteriorHandle.type`
+    );
+    assert.ok(v.exteriorHandle.outsideOpenSteps.length >= 1, `${v.id} missing outsideOpenSteps`);
+    assertValidCoord(v.exteriorHandle.position, `${v.id}.exteriorHandle`);
+
+    // Front release check
+    assert.ok(v.frontRelease.zoneId in sdk.CABIN_ZONES, `${v.id} invalid frontRelease.zoneId`);
+    assert.ok(
+      v.frontRelease.mechanismType in sdk.MECHANISM_TYPES,
+      `${v.id} invalid frontRelease.mechanismType`
+    );
+    assert.ok(
+      Number.isInteger(v.frontRelease.difficulty) &&
+        v.frontRelease.difficulty >= 1 &&
+        v.frontRelease.difficulty <= 5,
+      `${v.id} frontRelease.difficulty must be integer 1..5`
+    );
+    assert.ok(v.frontRelease.steps.length >= 1, `${v.id} missing frontRelease.steps`);
+    assertValidCoord(v.frontRelease.position, `${v.id}.frontRelease`);
+
+    // Rear release check
+    assert.ok(v.rearRelease.zoneId in sdk.CABIN_ZONES, `${v.id} invalid rearRelease.zoneId`);
+    assert.ok(
+      v.rearRelease.mechanismType in sdk.MECHANISM_TYPES,
+      `${v.id} invalid rearRelease.mechanismType`
+    );
+    assert.ok(
+      Number.isInteger(v.rearRelease.difficulty) &&
+        v.rearRelease.difficulty >= 1 &&
+        v.rearRelease.difficulty <= 5,
+      `${v.id} rearRelease.difficulty must be integer 1..5`
+    );
+    assert.ok(v.rearRelease.steps.length >= 1, `${v.id} missing rearRelease.steps`);
+    assert.ok(typeof v.rearRelease.warning === 'string' && v.rearRelease.warning.length > 8);
+    assertValidCoord(v.rearRelease.position, `${v.id}.rearRelease`);
+
+    // Trunk & Glass & Submersion checks
+    assert.ok(v.trunkRelease.steps.length >= 1, `${v.id} missing trunkRelease.steps`);
+    assertValidCoord(v.trunkRelease.position, `${v.id}.trunkRelease`);
+
+    assert.ok(VALID_GLASS.has(v.glassSpec.frontSide), `${v.id} invalid frontSide glass`);
+    assert.ok(VALID_GLASS.has(v.glassSpec.rearSide), `${v.id} invalid rearSide glass`);
+    assert.ok(VALID_GLASS.has(v.glassSpec.roof), `${v.id} invalid roof glass`);
+    assert.ok(v.glassSpec.bestStrikeTarget.length > 10, `${v.id} missing bestStrikeTarget`);
+
+    assert.ok(v.submersionGuide.length >= 2, `${v.id} missing submersionGuide steps`);
+    assert.ok(Array.isArray(v.tags) && v.tags.length >= 2, `${v.id} missing tags`);
+    assert.ok(Array.isArray(v.keywords) && v.keywords.length >= 2, `${v.id} missing keywords`);
+  }
+});
+
+test('Search ranking & scenario filters resolve exact models, pinyin, and pain-points', () => {
+  const modelY = sdk.searchVehicles('Model Y');
+  assert.ok(modelY.length >= 1);
+  assert.equal(modelY[0].id, 'tesla-model-y');
+
+  const su7ByPinyin = sdk.searchVehicles('su7');
+  assert.equal(su7ByPinyin[0].id, 'xiaomi-su7');
+
+  const aionResults = sdk.searchVehicles('埃安');
+  assert.ok(aionResults.some((v) => v.id === 'gac-aion-s'));
+  assert.ok(aionResults.some((v) => v.id === 'gac-aion-y'));
+
+  const rubberMatCars = sdk.searchVehicles('胶垫');
+  assert.ok(rubberMatCars.length >= 5, 'Should match multiple cars hiding cords under door mats');
+  assert.ok(rubberMatCars.some((v) => v.id === 'tesla-model-y'));
+
+  const laminatedCars = sdk.searchVehicles('夹胶玻璃');
+  assert.ok(laminatedCars.length >= 8);
+
+  const favFiltered = sdk.searchVehicles('', {
+    favoritesOnly: true,
+    favoriteIds: ['byd-yuan-plus', 'denza-d9'],
+  });
+  assert.equal(favFiltered.length, 2);
+
+  for (const scenario of sdk.ESCAPE_SCENARIOS) {
+    const matches = sdk.filterByScenario(scenario.id);
+    assert.ok(matches.length >= 4, `Scenario ${scenario.id} returned too few vehicles`);
+  }
+});
+
+test('Procedural 3D EV Cabin model registers all 18 zones and animates mechanisms cleanly', () => {
+  const cabin = sdk.createEvCabinModel();
+  assert.ok(cabin.root.isGroup);
+
+  for (const zoneId of Object.keys(sdk.CABIN_ZONES)) {
+    assert.ok(
+      cabin.interactiveTargets.has(zoneId),
+      `3D cabin model is missing interactive target mesh for zone: ${zoneId}`
+    );
+    const worldPos = cabin.getZoneWorldPosition(zoneId);
+    assert.ok(Number.isFinite(worldPos.x) && Number.isFinite(worldPos.y) && Number.isFinite(worldPos.z));
+  }
+
+  // Test SUV hidden-flap door opening
+  const modelY = sdk.getVehicle('tesla-model-y');
+  cabin.applyVehicle(modelY);
+  cabin.setVisualMode('xray');
+  cabin.triggerEscapeAction('rear');
+  cabin.updateAnimation(0.4);
+
+  const openedRearPos = cabin.getZoneWorldPosition(modelY.rearRelease.zoneId);
+  assert.ok(
+    openedRearPos.x > modelY.rearRelease.position[0],
+    'Opening left rear door must swing release zone outward along +X'
+  );
+
+  // Test MPV sliding door translation
+  const denza = sdk.getVehicle('denza-d9');
+  cabin.applyVehicle(denza);
+  cabin.triggerEscapeAction('rear');
+  cabin.updateAnimation(0.5);
+  const slidRearPos = cabin.getZoneWorldPosition(denza.rearRelease.zoneId);
+  assert.ok(
+    slidRearPos.z < denza.rearRelease.position[2],
+    'Opening MPV sliding door must translate door rearward along -Z'
+  );
+});
+
+test('data/ev-escape-atlas.json is synchronized with live SDK dataset', () => {
+  const jsonPath = path.join(ROOT_DIR, 'data', 'ev-escape-atlas.json');
+  assert.ok(fs.existsSync(jsonPath), 'data/ev-escape-atlas.json must exist');
+
+  const exported = JSON.parse(fs.readFileSync(jsonPath, 'utf8'));
+  assert.equal(exported.vehicles.length, sdk.vehicles.length);
+  assert.deepEqual(exported.stats, sdk.getDatasetStats());
+  assert.deepEqual(exported.vehicles[0], sdk.vehicles[0]);
+  assert.deepEqual(
+    exported.vehicles[exported.vehicles.length - 1],
+    sdk.vehicles[sdk.vehicles.length - 1]
+  );
+});
+
+test('Public Library SDK & TypeScript declarations expose Web Component and Scene APIs', () => {
+  assert.equal(typeof sdk.EscapeAtlasScene, 'function');
+  assert.equal(typeof sdk.EvEscapeViewerElement, 'function');
+  assert.equal(typeof sdk.registerEvEscapeViewer, 'function');
+  assert.equal(typeof sdk.getVehicle, 'function');
+  assert.equal(typeof sdk.searchVehicles, 'function');
+  assert.equal(typeof sdk.filterByScenario, 'function');
+
+  const dtsPath = path.join(ROOT_DIR, 'src', 'lib', 'index.d.ts');
+  assert.ok(fs.existsSync(dtsPath), 'TypeScript declaration file src/lib/index.d.ts must exist');
+});
