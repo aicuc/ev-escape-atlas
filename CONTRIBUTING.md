@@ -7,7 +7,7 @@ Thank you for helping make EV emergency mechanical egress knowledge accessible t
 
 ## 1. Fastest Way: Zero-Code "Add My EV" Wizard (零代码贡献新车型)
 
-1. Open the live app (`https://aicuc.github.io/ev-escape-atlas/`) and click **`➕ 贡献车型 / Add EV`**.
+1. Open the live app (`https://pomen.hicuc.com/`) and click **`➕ 贡献车型 / Add EV`**.
 2. Verify your car's **Owner's Manual** and physical **window corner stamp** (`TEMPERED` vs `LAMINATED`) while **safely parked**.
 3. Copy the generated JSON entry and either:
    - Click **`📝 Open Pre-filled GitHub Issue`** to submit it without writing code, OR

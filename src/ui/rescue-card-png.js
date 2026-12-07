@@ -329,7 +329,7 @@ export function exportVehicleRescueCardPng(localizedVehicle, lang = 'zh') {
   ctx.fillStyle = '#94a3b8';
   ctx.font = `600 10.5px ${fontSans}`;
   ctx.fillText(
-    `🔗 3D Atlas: https://aicuc.github.io/ev-escape-atlas/?car=${localizedVehicle.id}`,
+    `🔗 3D Atlas: https://pomen.hicuc.com/?car=${localizedVehicle.id}`,
     28,
     footerY
   );

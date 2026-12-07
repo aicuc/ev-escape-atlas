@@ -4,9 +4,9 @@
 
 **Interactive 3D EV Emergency Mechanical Release, Cabin Egress & Laminated Glass Atlas**
 
-**[🇺🇸 English](./README.en.md)** · **[🇨🇳 简体中文](./README.md)** · **[🌍 Live Demo (English)](https://aicuc.github.io/ev-escape-atlas/?lang=en)** · **[🚀 中文在线体验](https://aicuc.github.io/ev-escape-atlas/)**
+**[🇺🇸 English](./README.en.md)** · **[🇨🇳 简体中文](./README.md)** · **[🌍 Live Demo (English)](https://pomen.hicuc.com/?lang=en)** · **[🚀 中文在线体验](https://pomen.hicuc.com/)**
 
-[![Live Demo](https://img.shields.io/badge/Live_Demo-English_HUD-ff5a1f?style=flat-square)](https://aicuc.github.io/ev-escape-atlas/?lang=en)
+[![Live Demo](https://img.shields.io/badge/Live_Demo-English_HUD-ff5a1f?style=flat-square)](https://pomen.hicuc.com/?lang=en)
 [![GitHub Stars](https://img.shields.io/github/stars/aicuc/ev-escape-atlas?style=flat-square&color=f59e0b)](https://github.com/aicuc/ev-escape-atlas/stargazers)
 [![CI](https://github.com/aicuc/ev-escape-atlas/actions/workflows/ci.yml/badge.svg)](https://github.com/aicuc/ev-escape-atlas/actions/workflows/ci.yml)
 [![Web Component](https://img.shields.io/badge/Web_Component-%3Cev--escape--atlas%3E-22d3ee?style=flat-square)](./examples/embed-demo.html)
@@ -15,7 +15,7 @@
 
 <br />
 
-<a href="https://aicuc.github.io/ev-escape-atlas/?lang=en">
+<a href="https://pomen.hicuc.com/?lang=en">
   <img src="./assets/preview.png" alt="PoMen 3D EV Emergency Escape Atlas Tactical HUD" width="100%" />
 </a>
 
@@ -120,7 +120,7 @@ const laminatedResults = searchVehicles('laminated');
 
 Missing your EV (e.g., Polestar 2/3/4, Lucid Air, Chevy Equinox EV, Porsche Taycan, Hyundai IONIQ 6, Kia EV9)?
 
-1. Open the [Live App](https://aicuc.github.io/ev-escape-atlas/?lang=en) and click **`➕ Add EV`** in the top bar.
+1. Open the [Live App](https://pomen.hicuc.com/?lang=en) and click **`➕ Add EV`** in the top bar.
 2. Select your car's verified mechanical release zones and side-window glazing stamp (`TEMPERED` vs. `LAMINATED`).
 3. Click **`📋 Copy JSON Entry`** and **`🍴 Fork & Edit vehicles.js`** to paste it into `RAW_VEHICLES`, or click **`📝 Open Pre-filled GitHub Issue`**! See [`CONTRIBUTING.md`](./CONTRIBUTING.md) for details.
 
@@ -132,11 +132,11 @@ Explore our sister zero-dependency interactive 3D & safety engineering atlases:
 
 | Project | Domain & Focus | Links |
 | :--- | :--- | :--- |
-| **🚨 PoMen (破门)** | **3D EV Emergency Mechanical Release & Glass Strike Atlas** — 36 EVs, laminated glass alerts & 15s blackout drill | [GitHub](https://github.com/aicuc/ev-escape-atlas) · [Live Demo](https://aicuc.github.io/ev-escape-atlas/?lang=en) |
-| **🪡 GuanXue (观穴)** | **3D Oriental Acupoint & Meridian Skeletal Atlas** — 361 WHO points, proportional bone-measurement & `<acupoint-viewer>` | [GitHub](https://github.com/aicuc/3d-acupoint-atlas) · [Live Demo](https://aicuc.github.io/3d-acupoint-atlas/) |
-| **🧱 TouBi (透壁)** | **3D Home Wall X-Ray & Safe Drilling Lab** — Hidden electrical/plumbing conduit simulation & stud hazard scanner | [GitHub](https://github.com/aicuc/home-xray-lab) · [Live Demo](https://aicuc.github.io/home-xray-lab/) |
-| **💊 BianYao (辨药)** | **Household OTC Medication Ingredient Conflict Radar** — Acetaminophen/NSAID overlap matrix & safe dosing checker | [GitHub](https://github.com/aicuc/otc-conflict-radar) · [Live Demo](https://aicuc.github.io/otc-conflict-radar/) |
-| **🏯 GuanGou (观构)** | **3D Classical Timber Joinery (Dougong) Exploded Atlas** — Interlocking mortise-and-tenon seismic load visualization | [GitHub](https://github.com/aicuc/dougong-3d-atlas) · [Live Demo](https://aicuc.github.io/dougong-3d-atlas/) |
+| **🚨 PoMen (破门)** | **3D EV Emergency Mechanical Release & Glass Strike Atlas** — 36 EVs, laminated glass alerts & 15s blackout drill | [GitHub](https://github.com/aicuc/ev-escape-atlas) · [Live Demo](https://pomen.hicuc.com/?lang=en) |
+| **🪡 GuanXue (观穴)** | **3D Oriental Acupoint & Meridian Skeletal Atlas** — 361 WHO points, proportional bone-measurement & `<acupoint-viewer>` | [GitHub](https://github.com/aicuc/3d-acupoint-atlas) · [Live Demo](https://xuewei.hicuc.com/) |
+| **🧱 TouBi (透壁)** | **3D Home Wall X-Ray & Safe Drilling Lab** — Hidden electrical/plumbing conduit simulation & stud hazard scanner | [GitHub](https://github.com/aicuc/home-xray-lab) · [Live Demo](https://toubi.hicuc.com/) |
+| **💊 BianYao (辨药)** | **Household OTC Medication Ingredient Conflict Radar** — Acetaminophen/NSAID overlap matrix & safe dosing checker | [GitHub](https://github.com/aicuc/otc-conflict-radar) · [Live Demo](https://bianyao.hicuc.com/) |
+| **🏯 GuanGou (观构)** | **3D Classical Timber Joinery (Dougong) Exploded Atlas** — Interlocking mortise-and-tenon seismic load visualization | [GitHub](https://github.com/aicuc/dougong-3d-atlas) · [Live Demo](https://guangou.hicuc.com/) |
 
 ---
 

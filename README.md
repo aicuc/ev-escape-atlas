@@ -4,9 +4,9 @@
 
 **Interactive 3D EV Emergency Mechanical Release, Cabin Escape & Glass Strike Atlas**
 
-**[🇺🇸 English Documentation](./README.en.md)** · **[🇨🇳 简体中文文档](./README.md)** · **[🚀 在线体验 (中文)](https://aicuc.github.io/ev-escape-atlas/)** · **[🌍 Live Demo (EN)](https://aicuc.github.io/ev-escape-atlas/?lang=en)**
+**[🇺🇸 English Documentation](./README.en.md)** · **[🇨🇳 简体中文文档](./README.md)** · **[🚀 在线体验 (中文)](https://pomen.hicuc.com/)** · **[🌍 Live Demo (EN)](https://pomen.hicuc.com/?lang=en)**
 
-[![Live Demo](https://img.shields.io/badge/Live_HUD-aicuc.github.io%2Fev--escape--atlas-ff5a1f?style=flat-square)](https://aicuc.github.io/ev-escape-atlas/)
+[![Live Demo](https://img.shields.io/badge/Live_HUD-pomen.hicuc.com-ff5a1f?style=flat-square)](https://pomen.hicuc.com/)
 [![GitHub Stars](https://img.shields.io/github/stars/aicuc/ev-escape-atlas?style=flat-square&color=f59e0b)](https://github.com/aicuc/ev-escape-atlas/stargazers)
 [![CI](https://github.com/aicuc/ev-escape-atlas/actions/workflows/ci.yml/badge.svg)](https://github.com/aicuc/ev-escape-atlas/actions/workflows/ci.yml)
 [![Web Component](https://img.shields.io/badge/Web_Component-%3Cev--escape--atlas%3E-22d3ee?style=flat-square)](./examples/embed-demo.html)
@@ -15,7 +15,7 @@
 
 <br />
 
-<a href="https://aicuc.github.io/ev-escape-atlas/">
+<a href="https://pomen.hicuc.com/">
   <img src="./assets/preview.png" alt="破门 PoMen — 3D EV Emergency Escape Atlas Tactical HUD" width="100%" />
 </a>
 
@@ -120,11 +120,11 @@ const laminatedHits = searchVehicles('laminated');
 
 | 项目名称 | 领域与核心问题 | 在线体验与源码仓库 |
 | :--- | :--- | :--- |
-| **🚨 破门 PoMen** | **3D 新能源车断电应急开门与破窗逃生图谱**（36 款车型机械拉索定位、夹胶玻璃预警与 15 秒盲测） | [GitHub](https://github.com/aicuc/ev-escape-atlas) · [Live Demo](https://aicuc.github.io/ev-escape-atlas/) |
-| **🪡 观穴 GuanXue** | **3D 中医经络与 361 穴位骨骼透视定位图谱**（同身寸骨度折量、经脉循行与 `<acupoint-viewer>` 组件） | [GitHub](https://github.com/aicuc/3d-acupoint-atlas) · [Live Demo](https://aicuc.github.io/3d-acupoint-atlas/) |
-| **🧱 透壁 TouBi** | **3D 家居墙体管线透视与打孔安全避障实验室**（水电暗管走向模拟、承重墙识别与钻孔风险探测） | [GitHub](https://github.com/aicuc/home-xray-lab) · [Live Demo](https://aicuc.github.io/home-xray-lab/) |
-| **💊 辨药 BianYao** | **家庭常备 OTC 药物成分叠加与冲突避坑雷达**（感冒药对乙酰氨基酚过量预警与多药同服矩阵） | [GitHub](https://github.com/aicuc/otc-conflict-radar) · [Live Demo](https://aicuc.github.io/otc-conflict-radar/) |
-| **🏯 观构 GuanGou** | **3D 中国古建筑斗拱榫卯拆解与力学传力图谱**（交互式爆炸拆解、铺作层演进与无钉抗震结构可视化） | [GitHub](https://github.com/aicuc/dougong-3d-atlas) · [Live Demo](https://aicuc.github.io/dougong-3d-atlas/) |
+| **🚨 破门 PoMen** | **3D 新能源车断电应急开门与破窗逃生图谱**（36 款车型机械拉索定位、夹胶玻璃预警与 15 秒盲测） | [GitHub](https://github.com/aicuc/ev-escape-atlas) · [Live Demo](https://pomen.hicuc.com/) |
+| **🪡 观穴 GuanXue** | **3D 中医经络与 361 穴位骨骼透视定位图谱**（同身寸骨度折量、经脉循行与 `<acupoint-viewer>` 组件） | [GitHub](https://github.com/aicuc/3d-acupoint-atlas) · [Live Demo](https://xuewei.hicuc.com/) |
+| **🧱 透壁 TouBi** | **3D 家居墙体管线透视与打孔安全避障实验室**（水电暗管走向模拟、承重墙识别与钻孔风险探测） | [GitHub](https://github.com/aicuc/home-xray-lab) · [Live Demo](https://toubi.hicuc.com/) |
+| **💊 辨药 BianYao** | **家庭常备 OTC 药物成分叠加与冲突避坑雷达**（感冒药对乙酰氨基酚过量预警与多药同服矩阵） | [GitHub](https://github.com/aicuc/otc-conflict-radar) · [Live Demo](https://bianyao.hicuc.com/) |
+| **🏯 观构 GuanGou** | **3D 中国古建筑斗拱榫卯拆解与力学传力图谱**（交互式爆炸拆解、铺作层演进与无钉抗震结构可视化） | [GitHub](https://github.com/aicuc/dougong-3d-atlas) · [Live Demo](https://guangou.hicuc.com/) |
 
 ---
 
