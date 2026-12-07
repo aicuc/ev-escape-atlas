@@ -275,6 +275,7 @@ export function createEvCabinModel() {
   const windshield = new T.Mesh(new T.PlaneGeometry(1.50, 0.76), mats.canopyGlass);
   windshield.position.set(0, 1.13, 1.00);
   windshield.rotation.x = -0.94;
+  windshield.userData.glassPane = { id: 'windshield', width: 1.50, height: 0.76, planeAxis: 'xy' };
   addEdgeWire(windshield);
   greenhouseGroup.add(windshield);
 
@@ -282,6 +283,7 @@ export function createEvCabinModel() {
   const roofCanopy = new T.Mesh(new T.PlaneGeometry(1.44, 1.96), mats.canopyGlass);
   roofCanopy.position.set(0, 1.46, -0.18);
   roofCanopy.rotation.x = -Math.PI / 2;
+  roofCanopy.userData.glassPane = { id: 'roof', width: 1.44, height: 1.96, planeAxis: 'xy' };
   addEdgeWire(roofCanopy);
   greenhouseGroup.add(roofCanopy);
 
@@ -517,6 +519,7 @@ export function createEvCabinModel() {
   const frontGlassPos = toLocal(CABIN_ZONES['front-side-glass'].position, FRONT_HINGE);
   const frontWindowMesh = new T.Mesh(new T.BoxGeometry(0.016, 0.38, 0.84), mats.frontGlass);
   frontWindowMesh.position.copy(frontGlassPos);
+  frontWindowMesh.userData.glassPane = { id: 'front-side', width: 0.84, height: 0.38, planeAxis: 'yz' };
   registerZoneMesh('front-side-glass', frontWindowMesh);
   addEdgeWire(frontWindowMesh);
   const frontGlassOverlay = createGlassOverlay(0.84, 0.38);
@@ -614,6 +617,7 @@ export function createEvCabinModel() {
   const rearGlassPos = toLocal(CABIN_ZONES['rear-side-glass'].position, REAR_HINGE);
   const rearWindowMesh = new T.Mesh(new T.BoxGeometry(0.016, 0.38, 0.80), mats.rearGlass);
   rearWindowMesh.position.copy(rearGlassPos);
+  rearWindowMesh.userData.glassPane = { id: 'rear-side', width: 0.80, height: 0.38, planeAxis: 'yz' };
   registerZoneMesh('rear-side-glass', rearWindowMesh);
   addEdgeWire(rearWindowMesh);
   const rearGlassOverlay = createGlassOverlay(0.80, 0.38);
@@ -640,6 +644,50 @@ export function createEvCabinModel() {
 
   root.add(tailgatePivot);
 
+  // 8. v1.2.0 3D Flood Water Plane & Hydrostatic Door-Pressure Arrows
+  const glassTargets = [frontWindowMesh, rearWindowMesh, windshield, roofCanopy];
+  const glassEffectsGroup = new T.Group();
+  root.add(glassEffectsGroup);
+
+  const crackDecals = [];
+  const activeShards = [];
+  const activeRipples = [];
+  const shatteredPanes = new Set();
+
+  const floodGroup = new T.Group();
+  floodGroup.visible = false;
+  const waterVolumeMat = new T.MeshPhysicalMaterial({
+    color: 0x0284c7,
+    emissive: 0x0369a1,
+    emissiveIntensity: 0.28,
+    transparent: true,
+    opacity: 0.34,
+    roughness: 0.14,
+    depthWrite: false,
+    side: T.DoubleSide,
+  });
+  const waterVolumeMesh = new T.Mesh(new T.BoxGeometry(5.2, 1.0, 6.2), waterVolumeMat);
+  const waterSurfaceGrid = new T.GridHelper(5.2, 18, 0x38bdf8, 0x0ea5e9);
+  waterSurfaceGrid.material.transparent = true;
+  waterSurfaceGrid.material.opacity = 0.55;
+
+  // Glowing inward pressure arrows pushing against left doors when flood locks them
+  const pressureArrowsGroup = new T.Group();
+  const pressureArrowMat = new T.MeshBasicMaterial({ color: 0xef4444 });
+  for (const pz of [0.46, -0.48]) {
+    const pArrow = new T.Group();
+    const shaft = new T.Mesh(new T.CylinderGeometry(0.012, 0.012, 0.22, 10), pressureArrowMat);
+    shaft.rotation.z = Math.PI / 2;
+    shaft.position.x = 0.12;
+    const cone = new T.Mesh(new T.ConeGeometry(0.036, 0.08, 14), pressureArrowMat);
+    cone.rotation.z = Math.PI / 2;
+    pArrow.add(shaft, cone);
+    pArrow.position.set(0.96, 0.58, pz);
+    pressureArrowsGroup.add(pArrow);
+  }
+  floodGroup.add(waterVolumeMesh, waterSurfaceGrid, pressureArrowsGroup);
+  root.add(floodGroup);
+
   // Animation targets smoothly interpolated each frame
   const animTargets = {
     frontDoorAngle: 0,
@@ -654,28 +702,252 @@ export function createEvCabinModel() {
   let currentVehicle = null;
   let currentVisualMode = 'tactical';
   let currentFocusArea = 'rear';
+  let hammerGuideVisible = false;
+  let floodState = { percent: 0, waterY: 0, doorPressureKg: 0, phase: 'dry' };
+  let simElapsed = 0;
 
   function refreshGlassVisuals() {
     if (!currentVehicle) return;
     const isFrontLam = currentVehicle.glassSpec.frontSide === 'laminated';
     const isRearLam = currentVehicle.glassSpec.rearSide === 'laminated';
-    const showGlassDetail = currentFocusArea === 'glass' || currentVisualMode === 'xray';
+    const showGlassDetail =
+      hammerGuideVisible || currentFocusArea === 'glass' || currentVisualMode === 'xray';
+
+    frontWindowMesh.visible = !shatteredPanes.has('front-side');
+    rearWindowMesh.visible = !shatteredPanes.has('rear-side');
+    windshield.visible = !shatteredPanes.has('windshield');
+    roofCanopy.visible = !shatteredPanes.has('roof');
 
     mats.frontGlass.color.setHex(isFrontLam ? 0xef4444 : 0x10b981);
-    mats.frontGlass.opacity = showGlassDetail ? 0.30 : 0.16;
+    mats.frontGlass.opacity = showGlassDetail ? 0.32 : 0.17;
 
     mats.rearGlass.color.setHex(isRearLam ? 0xef4444 : 0x10b981);
-    mats.rearGlass.opacity = showGlassDetail ? 0.30 : 0.16;
+    mats.rearGlass.opacity = showGlassDetail ? 0.32 : 0.17;
 
+    frontGlassOverlay.group.visible = !shatteredPanes.has('front-side');
     frontGlassOverlay.temperedGroup.visible = !isFrontLam && showGlassDetail;
     frontGlassOverlay.laminatedGroup.visible = isFrontLam && showGlassDetail;
 
+    rearGlassOverlay.group.visible = !shatteredPanes.has('rear-side');
     rearGlassOverlay.temperedGroup.visible = !isRearLam && showGlassDetail;
     rearGlassOverlay.laminatedGroup.visible = isRearLam && showGlassDetail;
   }
 
+  function setHammerGuide(active = false) {
+    hammerGuideVisible = Boolean(active);
+    refreshGlassVisuals();
+  }
+
+  function resetGlassState() {
+    shatteredPanes.clear();
+    for (const decal of crackDecals) {
+      if (decal.parent) decal.parent.remove(decal);
+      decal.geometry.dispose();
+      decal.material.dispose();
+    }
+    crackDecals.length = 0;
+
+    while (glassEffectsGroup.children.length > 0) {
+      const c = glassEffectsGroup.children[0];
+      glassEffectsGroup.remove(c);
+      if (c.geometry) c.geometry.dispose();
+      if (c.material) c.material.dispose();
+    }
+    activeShards.length = 0;
+    activeRipples.length = 0;
+    refreshGlassVisuals();
+  }
+
+  function resolvePaneMaterial(paneId) {
+    if (paneId === 'windshield') return 'laminated';
+    if (!currentVehicle) return 'tempered';
+    if (paneId === 'front-side') return currentVehicle.glassSpec.frontSide;
+    if (paneId === 'rear-side') return currentVehicle.glassSpec.rearSide;
+    if (paneId === 'roof') return currentVehicle.glassSpec.roof;
+    return 'tempered';
+  }
+
+  function spawnSpiderwebCrack(mesh, localPt, planeAxis) {
+    const verts = [];
+    const spokes = 9;
+    const maxR = 0.15;
+    for (let i = 0; i < spokes; i += 1) {
+      const a = (i / spokes) * Math.PI * 2 + (i % 2) * 0.18;
+      const r = maxR * (0.72 + ((i * 37) % 10) * 0.035);
+      const u = Math.cos(a) * r;
+      const v = Math.sin(a) * r;
+      if (planeAxis === 'yz') {
+        verts.push(0.012, localPt.y, localPt.z, 0.012, localPt.y + v, localPt.z + u);
+      } else {
+        verts.push(localPt.x, localPt.y, 0.01, localPt.x + u, localPt.y + v, 0.01);
+      }
+    }
+    // Concentric spiderweb rings
+    for (const ringR of [0.05, 0.105]) {
+      for (let i = 0; i < spokes; i += 1) {
+        const a1 = (i / spokes) * Math.PI * 2;
+        const a2 = ((i + 1) / spokes) * Math.PI * 2;
+        if (planeAxis === 'yz') {
+          verts.push(
+            0.012,
+            localPt.y + Math.sin(a1) * ringR,
+            localPt.z + Math.cos(a1) * ringR,
+            0.012,
+            localPt.y + Math.sin(a2) * ringR,
+            localPt.z + Math.cos(a2) * ringR
+          );
+        } else {
+          verts.push(
+            localPt.x + Math.cos(a1) * ringR,
+            localPt.y + Math.sin(a1) * ringR,
+            0.01,
+            localPt.x + Math.cos(a2) * ringR,
+            localPt.y + Math.sin(a2) * ringR,
+            0.01
+          );
+        }
+      }
+    }
+    const geo = new T.BufferGeometry();
+    geo.setAttribute('position', new T.Float32BufferAttribute(verts, 3));
+    const mat = new T.LineBasicMaterial({ color: 0xf87171 });
+    const lines = new T.LineSegments(geo, mat);
+    mesh.add(lines);
+    crackDecals.push(lines);
+  }
+
+  function spawnBounceRipple(worldPt) {
+    const ring = new T.Mesh(
+      new T.RingGeometry(0.02, 0.038, 24),
+      new T.MeshBasicMaterial({
+        color: 0xf59e0b,
+        transparent: true,
+        opacity: 0.95,
+        side: T.DoubleSide,
+      })
+    );
+    ring.position.copy(worldPt);
+    ring.rotation.y = Math.PI / 2;
+    glassEffectsGroup.add(ring);
+    activeRipples.push({ mesh: ring, age: 0 });
+  }
+
+  function spawnShatterShards(worldPt) {
+    const shardGeo = new T.TetrahedronGeometry(0.032, 0);
+    for (let i = 0; i < 26; i += 1) {
+      const shardMat = new T.MeshPhysicalMaterial({
+        color: i % 3 === 0 ? 0x67e8f9 : 0x34d399,
+        transparent: true,
+        opacity: 0.88,
+        roughness: 0.1,
+      });
+      const shard = new T.Mesh(shardGeo.clone(), shardMat);
+      shard.position.set(
+        worldPt.x + (Math.random() - 0.5) * 0.08,
+        worldPt.y + (Math.random() - 0.5) * 0.24,
+        worldPt.z + (Math.random() - 0.5) * 0.42
+      );
+      glassEffectsGroup.add(shard);
+      activeShards.push({
+        mesh: shard,
+        vel: new T.Vector3(
+          0.65 + Math.random() * 1.15,
+          0.35 + Math.random() * 0.95,
+          (Math.random() - 0.5) * 1.25
+        ),
+        rotVel: new T.Vector3(
+          (Math.random() - 0.5) * 11,
+          (Math.random() - 0.5) * 11,
+          (Math.random() - 0.5) * 11
+        ),
+        age: 0,
+      });
+    }
+    shardGeo.dispose();
+  }
+
+  function strikeGlassPane(mesh, worldHitPoint) {
+    if (!mesh || !mesh.userData.glassPane) return null;
+    const pane = mesh.userData.glassPane;
+    if (shatteredPanes.has(pane.id)) return null;
+
+    root.updateMatrixWorld(true);
+    const localPt = mesh.worldToLocal(worldHitPoint.clone());
+    const material = resolvePaneMaterial(pane.id);
+
+    let nx = 0;
+    let ny = 0;
+    if (pane.planeAxis === 'yz') {
+      nx = Math.abs(localPt.z) / (pane.width * 0.5);
+      ny = Math.abs(localPt.y) / (pane.height * 0.5);
+    } else {
+      nx = Math.abs(localPt.x) / (pane.width * 0.5);
+      ny = Math.abs(localPt.y) / (pane.height * 0.5);
+    }
+
+    const isCornerHit = (nx >= 0.40 && ny >= 0.32) || Math.max(nx, ny) >= 0.76;
+
+    if (material === 'laminated') {
+      spawnSpiderwebCrack(mesh, localPt, pane.planeAxis);
+      return { outcome: 'laminated-bounce', paneId: pane.id, material, isCornerHit };
+    }
+
+    if (!isCornerHit) {
+      spawnBounceRipple(worldHitPoint);
+      return { outcome: 'tempered-center-bounce', paneId: pane.id, material, isCornerHit: false };
+    }
+
+    shatteredPanes.add(pane.id);
+    refreshGlassVisuals();
+    spawnShatterShards(worldHitPoint);
+    return { outcome: 'tempered-shatter', paneId: pane.id, material, isCornerHit: true };
+  }
+
+  function setFloodLevel(percent = 0) {
+    const clamped = Math.max(0, Math.min(100, Number(percent) || 0));
+    if (clamped <= 0) {
+      floodGroup.visible = false;
+      floodState = { percent: 0, waterY: 0, doorPressureKg: 0, phase: 'dry' };
+      return floodState;
+    }
+
+    floodGroup.visible = true;
+    const waterY = Number((0.14 + (clamped / 100) * 1.42).toFixed(2));
+    waterVolumeMesh.scale.y = Math.max(0.05, waterY);
+    waterVolumeMesh.position.y = waterY * 0.5;
+    waterSurfaceGrid.position.y = waterY + 0.004;
+
+    let doorPressureKg = 0;
+    let phase = 'golden';
+    if (clamped <= 25) {
+      doorPressureKg = Math.round(clamped * 3.2);
+      phase = 'golden';
+    } else if (clamped <= 88) {
+      const ratio = (clamped - 25) / 63;
+      doorPressureKg = Math.round(140 + Math.sin(ratio * Math.PI * 0.78) * 440);
+      phase = 'locked';
+    } else {
+      doorPressureKg = Math.round((100 - clamped) * 4.5);
+      phase = 'equalized';
+    }
+
+    pressureArrowsGroup.visible = phase === 'locked';
+    pressureArrowsGroup.position.y = Math.min(0.32, Math.max(-0.14, waterY - 0.68));
+
+    floodState = { percent: clamped, waterY, doorPressureKg, phase };
+
+    // If external hydrostatic pressure now locks hinged doors, pin them back!
+    if (phase === 'locked') {
+      if (animTargets.frontDoorAngle < -0.06) animTargets.frontDoorAngle = -0.05;
+      if (animTargets.rearDoorAngle < -0.06) animTargets.rearDoorAngle = -0.05;
+    }
+
+    return floodState;
+  }
+
   function applyVehicle(vehicle) {
     currentVehicle = vehicle;
+    resetGlassState();
 
     // Subtle greenhouse height scale for Sedan vs SUV vs MPV (without shifting door hinges!)
     const ghScaleY = vehicle.bodyStyle === 'mpv' ? 1.09 : vehicle.bodyStyle === 'suv' ? 1.04 : 0.96;
@@ -740,33 +1012,39 @@ export function createEvCabinModel() {
     animTargets.tailgateAngle = 0;
     animTargets.rearSeatFoldAngle = 0;
 
-    if (!openDoorPreview || !currentVehicle) return;
+    if (!openDoorPreview || !currentVehicle) return { blockedByWater: false, doorPressureKg: 0 };
+
+    const waterPinned = floodState.phase === 'locked';
 
     if (area === 'front') {
-      animTargets.frontDoorAngle = -0.52;
+      animTargets.frontDoorAngle = waterPinned ? -0.055 : -0.52;
+      return { blockedByWater: waterPinned, doorPressureKg: floodState.doorPressureKg };
     } else if (area === 'rear') {
-      if (currentVehicle.bodyStyle === 'mpv') {
-        animTargets.rearSlideX = 0.11;
-        animTargets.rearSlideZ = -0.54;
-      } else {
-        animTargets.rearDoorAngle = -0.52;
-      }
       if (currentVehicle.rearRelease.zoneId === 'rear-pocket-flap') {
         animTargets.flapLiftAngle = -0.95;
       }
+      if (currentVehicle.bodyStyle === 'mpv') {
+        animTargets.rearSlideX = waterPinned ? 0.03 : 0.11;
+        animTargets.rearSlideZ = waterPinned ? -0.06 : -0.54;
+      } else {
+        animTargets.rearDoorAngle = waterPinned ? -0.055 : -0.52;
+      }
+      return { blockedByWater: waterPinned, doorPressureKg: floodState.doorPressureKg };
     } else if (area === 'trunk') {
       animTargets.tailgateAngle = 0.68;
       if (currentVehicle.trunkRelease.canFoldRearSeat) {
         animTargets.rearSeatFoldAngle = 0.72;
       }
     }
+    return { blockedByWater: false, doorPressureKg: floodState.doorPressureKg };
   }
 
   function triggerEscapeAction(area) {
-    setActiveZoneFocus(area, { openDoorPreview: true });
+    return setActiveZoneFocus(area, { openDoorPreview: true });
   }
 
   function updateAnimation(dt) {
+    simElapsed += dt;
     const k = Math.min(1, dt * 6.5);
     frontDoorPivot.rotation.y += (animTargets.frontDoorAngle - frontDoorPivot.rotation.y) * k;
     rearDoorPivot.rotation.y += (animTargets.rearDoorAngle - rearDoorPivot.rotation.y) * k;
@@ -780,6 +1058,46 @@ export function createEvCabinModel() {
     tailgatePivot.rotation.x += (animTargets.tailgateAngle - tailgatePivot.rotation.x) * k;
     rlSeat.backrestHolder.rotation.x +=
       (animTargets.rearSeatFoldAngle - rlSeat.backrestHolder.rotation.x) * k;
+
+    // Animate flood water wave & pressure arrows
+    if (floodGroup.visible) {
+      waterSurfaceGrid.position.x = Math.sin(simElapsed * 1.9) * 0.06;
+      if (pressureArrowsGroup.visible) {
+        pressureArrowsGroup.position.x = Math.sin(simElapsed * 8.0) * 0.025;
+      }
+    }
+
+    // Animate expanding center-bounce ripples
+    for (let i = activeRipples.length - 1; i >= 0; i -= 1) {
+      const r = activeRipples[i];
+      r.age += dt;
+      r.mesh.scale.setScalar(1 + r.age * 7.5);
+      r.mesh.material.opacity = Math.max(0, 0.95 - r.age * 2.4);
+      if (r.age >= 0.42) {
+        glassEffectsGroup.remove(r.mesh);
+        r.mesh.geometry.dispose();
+        r.mesh.material.dispose();
+        activeRipples.splice(i, 1);
+      }
+    }
+
+    // Animate 3D shattered glass shards
+    for (let i = activeShards.length - 1; i >= 0; i -= 1) {
+      const s = activeShards[i];
+      s.age += dt;
+      s.vel.y -= 5.2 * dt;
+      s.mesh.position.addScaledVector(s.vel, dt);
+      s.mesh.rotation.x += s.rotVel.x * dt;
+      s.mesh.rotation.y += s.rotVel.y * dt;
+      s.mesh.rotation.z += s.rotVel.z * dt;
+      s.mesh.material.opacity = Math.max(0, 0.9 - s.age * 0.72);
+      if (s.age >= 1.25 || s.mesh.position.y < 0.02) {
+        glassEffectsGroup.remove(s.mesh);
+        s.mesh.geometry.dispose();
+        s.mesh.material.dispose();
+        activeShards.splice(i, 1);
+      }
+    }
   }
 
   function getZoneWorldPosition(zoneId, out = new T.Vector3()) {
@@ -800,10 +1118,16 @@ export function createEvCabinModel() {
     mats,
     interactiveTargets,
     cabinHitSurfaces,
+    glassTargets,
     applyVehicle,
     setVisualMode,
     setActiveZoneFocus,
     triggerEscapeAction,
+    setHammerGuide,
+    strikeGlassPane,
+    resetGlassState,
+    setFloodLevel,
+    getFloodState: () => floodState,
     updateAnimation,
     getZoneWorldPosition,
   };

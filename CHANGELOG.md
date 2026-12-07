@@ -2,6 +2,16 @@
 
 All notable changes to **PoMen (破门) — 3D EV Emergency Escape Atlas** will be documented in this file.
 
+## [1.2.0] - 2026-12-07 — Interactive Sandbox Edition
+
+### Added
+- **🔨 3D Glass Hammer Sandbox (`Hammer Test`)**: Direct 3D raycasted window-striking physics across front/rear side glass, windshield, and panoramic roof — distinguishing **laminated glass spiderweb bounce**, **tempered center-stress bounce**, and **tempered 4-corner crystalline shard shatter** with procedural Web Audio SFX (`src/ui/sfx.js`).
+- **🌊 3D Flood Water-Pressure Simulator (`0% → 100%`)**: Interactive rising 3D water plane and hydrostatic door-pressure engine (`0 kg → 580 kg`) demonstrating the **0–25% golden push-open window**, **26–88% hydrostatic door lockup**, and **>89% pressure equalization**.
+- **⇄ Collapsible Wide-Cabin Mode (`#wideCabinBtn`)**: One-click full-bleed 3D sandbox expansion.
+
+### Changed
+- **70%+ Frontend Text Reduction**: Replaced multi-sentence paragraphs and long warning boxes across the fleet directory, `#hotspotCard`, and right dossier with crisp **3-step visual action flow chips (`① ➔ ② ➔ ③`)**, icon badges, and a single collapsed `<details>` reference drawer.
+
 ## [1.1.0] - 2026-12-07 — Global Open-Source Flagship Edition
 
 ### Added

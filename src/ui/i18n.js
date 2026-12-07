@@ -160,26 +160,26 @@ export const UI_STRINGS = {
   zh: {
     subtitle: '3D 新能源车断电应急开门与破窗逃生速查图谱 · Golden 15–30s Cabin Escape Atlas',
     gbBadge: 'GB 48001—2026 科普参考',
-    modes: { tactical: '战术救援', xray: 'LiDAR 透视', blueprint: '工程制图' },
-    drillBtn: '⏱️ 15秒断电盲测',
-    shareBtn: '🔗 分享速查',
-    addEvBtn: '➕ 贡献车型',
+    modes: { tactical: '战术', xray: '透视', blueprint: '制图' },
+    drillBtn: '⏱️ 15s盲测',
+    shareBtn: '🔗 分享',
+    addEvBtn: '➕ 车型',
     starBtn: '⭐ Star',
     langBtn: '🌐 EN',
     langTitle: 'Switch interface to English',
-    mobTabs: { fleet: '🚘 选车型', stage: '🎯 3D 座舱', dossier: '📋 逃生档案' },
+    mobTabs: { fleet: '🚘 车型', stage: '🎯 3D 沙盒', dossier: '📋 速查' },
     searchPlaceholder: '搜车型/痛点：Model Y、Rivian、夹胶...',
-    fleetCount: (matched, total) => `匹配 ${matched} / ${total} 款车型`,
-    favBtn: (n) => `★ 常用收藏 (${n})`,
-    emptyFleet: '未找到匹配的车型或逃生痛点关键词。',
-    resetFilters: '重置全部筛选',
+    fleetCount: (matched, total) => `${matched} / ${total} 款`,
+    favBtn: (n) => `★ (${n})`,
+    emptyFleet: '无匹配车型',
+    resetFilters: '重置筛选',
     scenarios: {
-      all: '全部车型',
-      'ride-hail': '网约车打不开门',
-      'rear-hidden': '断电后排逃生',
-      'submersion-glass': '车辆落水破窗',
-      'trunk-childlock': '儿童锁/尾箱逃生',
-      'frozen-handle': '冰冻隐藏门把手',
+      all: '全部',
+      'ride-hail': '🚕 网约车',
+      'rear-hidden': '🕳️ 藏拉索',
+      'submersion-glass': '🪟 夹胶窗',
+      'trunk-childlock': '🧳 尾箱',
+      'frozen-handle': '❄️ 冻把手',
     },
     pins: {
       front: '① 主驾解锁',
@@ -195,39 +195,58 @@ export const UI_STRINGS = {
       glass: '车窗击碎区',
       trunk: '尾箱逃生',
     },
-    autoTourIdle: '▶ 自动巡检',
-    autoTourActive: '⏸ 停止巡检',
-    replayAnim: '▶ 演示开门动作',
-    pngCardBtn: '🪪 导出逃生卡 (PNG)',
-    favStarred: '★ 已收藏',
-    favUnstarred: '☆ 收藏',
-    blindDiffLabel: '夜间浓烟后排盲摸难度',
+    autoTourIdle: '▶ 巡检',
+    autoTourActive: '⏸ 停止',
+    replayAnim: '🔓 拉动开门',
+    pngCardBtn: '🪪 逃生卡 PNG',
+    favStarred: '★',
+    favUnstarred: '☆',
+    blindDiffLabel: '后排盲摸难度',
     glassBadges: {
-      allLam: '四门夹胶难砸',
-      frontLamRearTemp: '前夹胶/后钢化',
-      allTemp: '四门钢化易破',
+      allLam: '🟥 四门夹胶',
+      frontLamRearTemp: '🟨 前夹后钢',
+      allTemp: '🟩 四门钢化',
     },
-    rearPrefix: '后排:',
-    framelessYes: '无框车门(断电不降窗)',
-    framelessNo: '有框车门',
-    extPrefix: '外把手:',
+    rearPrefix: '🔓 ',
+    framelessYes: '无框门',
+    framelessNo: '有框门',
+    extPrefix: '外:',
     sections: {
-      rear: '② 后排断电机械解锁',
-      front: '① 主副驾断电机械解锁',
-      glass: '③ 车窗玻璃材质与破窗靶区',
-      exterior: '⑤ 车外门把手破冰与路人救援',
-      trunk: '④ 尾箱逃生与黄金 30 秒落水自救',
-      frontWin: '前排侧窗',
-      rearWin: '后排侧窗',
-      roofWin: '车顶天幕',
-      lamVal: '✕ 双层夹胶',
-      tempVal: '✓ 单层钢化',
-      foldYes: '支持放倒通尾箱',
-      foldNo: '后排不可放倒',
-      submersionTitle: '🌊 车辆落水黄金 30 秒法则：',
-      disclaimerTitle: '⚠️ 安全免责声明（Safety Disclaimer）',
+      rear: '② 后排解锁',
+      front: '① 主驾解锁',
+      glass: '③ 车窗破拆',
+      exterior: '⑤ 车外把手',
+      trunk: '④ 尾箱通道',
+      frontWin: '前窗',
+      rearWin: '后窗',
+      roofWin: '天幕',
+      lamVal: '✕ 夹胶',
+      tempVal: '✓ 钢化',
+      foldYes: '可放倒',
+      foldNo: '固定椅',
+      submersionTitle: '🌊 落水 30s 法则',
+      disclaimerTitle: '⚠️ 免责声明',
       disclaimerBody:
-        '本图谱仅供公众安全科普与静态演练参考。同一车型的不同年款、改款批次及选装包（如夹胶隔音玻璃包、电动门）可能存在结构差异。请务必在安全驻车状态下核对随车《用户手册》及车窗左下角标识（TEMPERED 钢化 / LAMINATED 夹胶），切勿在行驶中拉动机械应急开关。',
+        '仅供静态安全科普参考。不同年款/选装包可能存在差异，请驻车核对《用户手册》及车窗角标（TEMPERED / LAMINATED），严禁行驶中拉动机械应急开关。',
+    },
+    sandbox: {
+      wideIdle: '⇄ 宽屏座舱',
+      wideActive: '⇥ 展开侧栏',
+      hammerIdle: '🔨 破窗实测',
+      hammerActive: '🔨 点击车窗砸击',
+      hammerTip: '🔨 请直接点击 3D 车窗（测试四角 vs 中心 vs 夹胶玻璃）！',
+      tryHammerBtn: '🔨 拿起破窗锤实测',
+      resetGlass: '↺ 复原玻璃',
+      floodLabel: '🌊 落水水位',
+      floodDry: '路面干燥 · 0 kg',
+      floodGolden: (kg) => `🟢 黄金推门期 · ${kg} kg`,
+      floodLocked: (kg) => `🔴 ${kg}kg 水压封门 · 请破窗!`,
+      floodEqual: (kg) => `🟡 水满等压 · ${kg} kg 可推门`,
+      floodDoorBlocked: (kg) => `🌊 ${kg}kg 外部水压顶死车门！请切换 🔨 破窗实测 或走尾箱！`,
+      hitLaminated: '❌ 双层夹胶弹开！砸不穿！',
+      hitCenter: '⚠️ 中心应力弹开！请砸四角靶心！',
+      hitCorner: '✅ 一击碎裂！四角破窗成功！',
+      moreNotesSummary: '📖 详细说明与免责声明',
     },
     drill: {
       chip: '🚨 黄金 15 秒断电盲测演练',
@@ -258,26 +277,26 @@ export const UI_STRINGS = {
   en: {
     subtitle: 'Interactive 3D EV Emergency Mechanical Release, Cabin Escape & Glass Strike Atlas',
     gbBadge: 'GB 48001—2026 & FMVSS Ref',
-    modes: { tactical: 'Tactical HUD', xray: 'LiDAR X-Ray', blueprint: 'CAD Blueprint' },
-    drillBtn: '⏱️ 15s Blackout Drill',
-    shareBtn: '🔗 Share Card',
+    modes: { tactical: 'Tactical', xray: 'X-Ray', blueprint: 'Blueprint' },
+    drillBtn: '⏱️ 15s Drill',
+    shareBtn: '🔗 Share',
     addEvBtn: '➕ Add EV',
     starBtn: '⭐ Star',
     langBtn: '🌐 中文',
     langTitle: '切换界面为简体中文',
-    mobTabs: { fleet: '🚘 Fleet', stage: '🎯 3D Cabin', dossier: '📋 Escape Dossier' },
-    searchPlaceholder: 'Search EV or issue: Model Y, Rivian, laminated, mat...',
-    fleetCount: (matched, total) => `Showing ${matched} / ${total} EV models`,
-    favBtn: (n) => `★ Saved (${n})`,
-    emptyFleet: 'No EV models matched your search or scenario filter.',
-    resetFilters: 'Reset All Filters',
+    mobTabs: { fleet: '🚘 EVs', stage: '🎯 3D Sandbox', dossier: '📋 Quick' },
+    searchPlaceholder: 'Search EV: Model Y, Rivian, laminated...',
+    fleetCount: (matched, total) => `${matched} / ${total} EVs`,
+    favBtn: (n) => `★ (${n})`,
+    emptyFleet: 'No matching EVs',
+    resetFilters: 'Reset',
     scenarios: {
-      all: 'All EVs (36)',
-      'ride-hail': 'Ride-Hail Traps',
-      'rear-hidden': 'Hidden Rear Cord',
-      'submersion-glass': 'Laminated Glass',
-      'trunk-childlock': 'Child-Lock / Trunk',
-      'frozen-handle': 'Frozen / 12V Lockout',
+      all: 'All',
+      'ride-hail': '🚕 Taxi',
+      'rear-hidden': '🕳️ Hidden',
+      'submersion-glass': '🪟 Laminated',
+      'trunk-childlock': '🧳 Trunk',
+      'frozen-handle': '❄️ 12V/Ice',
     },
     pins: {
       front: '① Front Release',
@@ -293,39 +312,58 @@ export const UI_STRINGS = {
       glass: 'Glass Strike',
       trunk: 'Trunk Latch',
     },
-    autoTourIdle: '▶ Auto Tour',
-    autoTourActive: '⏸ Stop Tour',
-    replayAnim: '▶ Replay Door Action',
-    pngCardBtn: '🪪 Save Rescue Card (PNG)',
-    favStarred: '★ Saved',
-    favUnstarred: '☆ Save',
-    blindDiffLabel: 'Rear Seat Blind-Search Difficulty',
+    autoTourIdle: '▶ Tour',
+    autoTourActive: '⏸ Stop',
+    replayAnim: '🔓 Pull Latch',
+    pngCardBtn: '🪪 PNG Card',
+    favStarred: '★',
+    favUnstarred: '☆',
+    blindDiffLabel: 'Rear Blind Risk',
     glassBadges: {
-      allLam: '4-Door Laminated (!)',
-      frontLamRearTemp: 'Front Lam / Rear Temp',
-      allTemp: '4-Door Tempered',
+      allLam: '🟥 4-Door Lam',
+      frontLamRearTemp: '🟨 F-Lam / R-Temp',
+      allTemp: '🟩 4-Door Temp',
     },
-    rearPrefix: 'Rear: ',
-    framelessYes: 'Frameless (No Power Drop)',
-    framelessNo: 'Framed Door',
-    extPrefix: 'Ext: ',
+    rearPrefix: '🔓 ',
+    framelessYes: 'Frameless',
+    framelessNo: 'Framed',
+    extPrefix: 'Ext:',
     sections: {
-      rear: '② Rear Mechanical Release',
-      front: '① Front Row Mechanical Release',
-      glass: '③ Glazing Spec & Strike Targets',
-      exterior: '⑤ Exterior Handle (12V Dead / Ice)',
-      trunk: '④ Trunk Escape & Golden 30s Water Rule',
-      frontWin: 'Front Side',
-      rearWin: 'Rear Side',
-      roofWin: 'Roof Canopy',
-      lamVal: '✕ Laminated',
-      tempVal: '✓ Tempered',
-      foldYes: 'Foldable Rear Seat',
-      foldNo: 'Fixed Rear Seat',
-      submersionTitle: '🌊 Golden 30-Second Submersion Protocol:',
-      disclaimerTitle: '⚠️ Safety & Model-Year Disclaimer',
+      rear: '② Rear Release',
+      front: '① Front Release',
+      glass: '③ Glass Strike',
+      exterior: '⑤ Exterior Handle',
+      trunk: '④ Trunk Escape',
+      frontWin: 'Front',
+      rearWin: 'Rear',
+      roofWin: 'Roof',
+      lamVal: '✕ Lam',
+      tempVal: '✓ Temp',
+      foldYes: 'Foldable',
+      foldNo: 'Fixed',
+      submersionTitle: '🌊 30s Water Rule',
+      disclaimerTitle: '⚠️ Safety Disclaimer',
       disclaimerBody:
-        'For static educational preparedness only. Mechanical release locations and side-window glazing (TEMPERED vs. LAMINATED corner stamp) vary across model years, trims, and acoustic packages. Always verify against your official Owner’s Manual while safely parked. Never pull mechanical emergency releases while driving.',
+        'For static preparedness only. Releases and glazing (TEMPERED vs. LAMINATED) vary by year/trim. Verify Owner’s Manual while parked; never pull emergency releases while driving.',
+    },
+    sandbox: {
+      wideIdle: '⇄ Wide Cabin',
+      wideActive: '⇥ Show Panels',
+      hammerIdle: '🔨 Hammer Test',
+      hammerActive: '🔨 Strike 3D Glass',
+      hammerTip: '🔨 Click any 3D window pane (test 4 corners vs center vs laminated)!',
+      tryHammerBtn: '🔨 Pick Up Glass Hammer',
+      resetGlass: '↺ Reset Glass',
+      floodLabel: '🌊 Flood Level',
+      floodDry: 'Dry · 0 kg',
+      floodGolden: (kg) => `🟢 Push Open Now · ${kg} kg`,
+      floodLocked: (kg) => `🔴 ${kg}kg Pins Door · Break Glass!`,
+      floodEqual: (kg) => `🟡 Equalized · ${kg} kg Open`,
+      floodDoorBlocked: (kg) => `🌊 ${kg}kg water pressure pins door shut! Use 🔨 Hammer Test or Trunk!`,
+      hitLaminated: '❌ Laminated Glass Bounced! Won’t Shatter!',
+      hitCenter: '⚠️ Center Stress Bounced! Strike 4 Corners!',
+      hitCorner: '✅ SHATTERED! 4-Corner Strike Succeeded!',
+      moreNotesSummary: '📖 Full Notes & Disclaimer',
     },
     drill: {
       chip: '🚨 15-SECOND POWER-LOSS BLIND DRILL',
@@ -462,5 +500,132 @@ export function localizeVehicle(vehicle, lang = 'zh') {
             '5–15s: Never kick the laminated front windshield; pull your mechanical door release lever firmly.',
             '15–30s: If outside water pressure blocks the door, strike one of the 4 corners of a TEMPERED side window (or pry at the bottom sill with steel headrest prongs) to shatter and swim clear.',
           ],
+  };
+}
+
+const MECH_CHIPS_ZH = {
+  'handle-double-pull': ['① 握内扣手', '② 连拉2次/拉到底', '③ 肩顶推门'],
+  'armrest-front-lever': ['① 摸扶手前端', '② 向上提拨片', '③ 向外推门'],
+  'armrest-under-lever': ['① 伸手扶手下沿', '② 向上扣暗拨杆', '③ 肩顶推门'],
+  'door-pocket-lever': ['① 手伸入门板槽', '② 上提实体拉柄', '③ 向外推门'],
+  'door-pocket-flap': ['① 掀门槽底胶垫', '② 抠开检修盲盖', '③ 勾拉索推门'],
+  'speaker-rotary-dial': ['① 摸圆喇叭顶盖', '② 向内扣拉2次', '③ 向外推门'],
+  'sliding-door-lever': ['① 握B柱大竖把', '② 向车尾拉到底', '③ 推滑门/走前门'],
+};
+
+const MECH_CHIPS_EN = {
+  'handle-double-pull': ['① Grip Handle', '② Pull 2x / Full', '③ Push Door'],
+  'armrest-front-lever': ['① Armrest Tip', '② Pull Tab Up', '③ Push Door'],
+  'armrest-under-lever': ['① Reach Under Armrest', '② Pull Lever Up', '③ Shoulder Push'],
+  'door-pocket-lever': ['① Reach Door Pocket', '② Pull Inner Lever', '③ Push Door'],
+  'door-pocket-flap': ['① Peel Pocket Mat', '② Pop Trim Flap', '③ Pull Cord'],
+  'speaker-rotary-dial': ['① Round Tweeter Cap', '② Pull Cap 2x', '③ Push Door'],
+  'sliding-door-lever': ['① B-Pillar Bar', '② Pull Rearward', '③ Slide / Front'],
+};
+
+export function getActionFlowChips(rawVehicle, area = 'rear', lang = 'zh') {
+  const isEn = lang === 'en';
+
+  if (area === 'front') {
+    const mType = rawVehicle.frontRelease.mechanismType;
+    return {
+      chips: (isEn ? MECH_CHIPS_EN : MECH_CHIPS_ZH)[mType] || MECH_CHIPS_ZH['handle-double-pull'],
+      microHint: rawVehicle.glassSpec.framelessDoors
+        ? isEn
+          ? '⚡ Frameless: glass stays up without 12V'
+          : '⚡ 无框门断电不微降窗，果断推开'
+        : isEn
+          ? '✓ Direct mechanical cable linkage'
+          : '✓ 纯机械拉索直连门锁',
+    };
+  }
+
+  if (area === 'rear') {
+    const mType = rawVehicle.rearRelease.mechanismType;
+    let hint = isEn ? '✓ Check Child Lock if 2x pull fails' : '✓ 若儿童锁锁死，立即跨向前排';
+    if (rawVehicle.rearRelease.hiddenCoverWarning) {
+      hint = isEn ? '⚠️ High blind risk! Climb front faster' : '⚠️ 极难盲摸！紧急时爬前排更快';
+    } else if (mType === 'sliding-door-lever') {
+      hint = isEn ? '⚠️ Rail jammed? Walk aisle to front door' : '⚠️ 滑轨变形卡死时走过道去前门';
+    }
+    return {
+      chips: (isEn ? MECH_CHIPS_EN : MECH_CHIPS_ZH)[mType] || MECH_CHIPS_ZH['handle-double-pull'],
+      microHint: hint,
+    };
+  }
+
+  if (area === 'glass') {
+    const fLam = rawVehicle.glassSpec.frontSide === 'laminated';
+    const rLam = rawVehicle.glassSpec.rearSide === 'laminated';
+    if (fLam && rLam) {
+      return {
+        chips: isEn
+          ? ['① 0–5s Drop Windows', '② Lam Resists Hammer', '③ Pull Mech Latch']
+          : ['① 落水5s先降窗', '② 四门夹胶难砸', '③ 优先拉机械锁'],
+        microHint: isEn
+          ? '❌ 4-Door Laminated: Try Hammer Test!'
+          : '❌ 四门夹胶弹锤！点「🔨 破窗实测」体验',
+      };
+    }
+    if (fLam && !rLam) {
+      return {
+        chips: isEn
+          ? ['① Skip Front (Lam)', '② Aim Rear Window', '③ Strike 4 Corners']
+          : ['① 避开前排夹胶窗', '② 锁定后排钢化窗', '③ 猛砸四角边缘'],
+        microHint: isEn
+          ? '🎯 Rear glass is Tempered — smash corners!'
+          : '🎯 前夹胶/后钢化：点「🔨 破窗实测」砸后窗四角',
+      };
+    }
+    return {
+      chips: isEn
+        ? ['① Tungsten Breaker', '② Aim 4 Corners', '③ Avoid Center']
+        : ['① 钨钢破窗器/头枕杆', '② 瞄准车窗四角', '③ 勿砸中心弹性区'],
+      microHint: isEn
+        ? '✅ 4-Door Tempered — corners shatter in 1 hit'
+        : '✅ 四门单层钢化：四角一击即碎',
+    };
+  }
+
+  if (area === 'trunk') {
+    if (!rawVehicle.trunkRelease.canFoldRearSeat) {
+      return {
+        chips: isEn
+          ? ['① Fixed Rear Seat', '② Skip Trunk Route', '③ Use 4 Doors / Glass']
+          : ['① 后排固定不可放倒', '② 勿耗时找尾箱', '③ 改走四门或破窗'],
+        microHint: isEn ? '⚠️ Fixed bulkhead sedan' : '⚠️ 后排不可从车内放倒',
+      };
+    }
+    return {
+      chips: isEn
+        ? ['① Fold Rear Seatback', '② Crawl to Tailgate', '③ Flick Trim Latch']
+        : ['① 肩扣放倒后排', '② 爬入后备厢', '③ 抠盖拨动尾锁'],
+      microHint: isEn ? '✓ Bypasses child-locked rear doors' : '✓ 后门儿童锁死时的保命通道',
+    };
+  }
+
+  // exterior
+  const extType = rawVehicle.exteriorHandle.type;
+  if (extType === 'traditional') {
+    return {
+      chips: isEn
+        ? ['① Direct Grip', '② Pull Outward', '③ Ice-Resistant']
+        : ['① 直接握住把手', '② 向外拉满行程', '③ 抗冰冻易救援'],
+      microHint: isEn ? '✓ Traditional mechanical handle' : '✓ 传统机械直连外把手',
+    };
+  }
+  if (extType === 'pocket-semi') {
+    return {
+      chips: isEn
+        ? ['① Reach Recessed Slot', '② Pull / Micro-Switch', '③ Dead 12V: Break Glass']
+        : ['① 伸入半隐藏凹槽', '② 抠拉/触发开关', '③ 死电则破窗内拉'],
+      microHint: isEn ? '⚡ Check if pure e-latch vs 2-stage' : '⚡ 纯电控款死电需破窗拉内机械柄',
+    };
+  }
+  return {
+    chips: isEn
+      ? ['① Fist-Tap Thin Ice', '② Press Front Tip In', '③ Hook Rear & Pull']
+      : ['① 拳底敲碎薄冰', '② 按压把手前端', '③ 扣翘起后端外拉'],
+    microHint: isEn ? '❄️ Press front to lever rear end out' : '❄️ 未弹出时“按大头翘小头”',
   };
 }

@@ -17,10 +17,12 @@ export class EscapeAtlasScene {
     this.onSelectArea = options.onSelectArea || null;
     this.onFrameOverlay = options.onFrameOverlay || null;
     this.onDrillAttempt = options.onDrillAttempt || null;
+    this.onGlassStrike = options.onGlassStrike || null;
 
     this.vehicle = null;
     this.activeArea = options.initialArea || 'rear';
     this.visualMode = options.initialMode || 'tactical';
+    this.hammerMode = false;
     this.drillState = null; // { active: boolean, targetZoneId: string, targetArea: string }
     this.disposed = false;
     this.webglAvailable = true;
@@ -310,9 +312,9 @@ export class EscapeAtlasScene {
 
   focusArea(area = 'rear', { moveCamera = true, openDoor = true } = {}) {
     this.activeArea = area;
-    if (!this.webglAvailable || !this.vehicle) return;
+    if (!this.webglAvailable || !this.vehicle) return { blockedByWater: false, doorPressureKg: 0 };
 
-    this.cabinModel.setActiveZoneFocus(area, { openDoorPreview: openDoor });
+    const actionRes = this.cabinModel.setActiveZoneFocus(area, { openDoorPreview: openDoor });
 
     if (moveCamera) {
       const presetMap = {
@@ -324,6 +326,28 @@ export class EscapeAtlasScene {
       };
       this.setCameraPreset(presetMap[area] || 'cabin');
     }
+    return actionRes || { blockedByWater: false, doorPressureKg: 0 };
+  }
+
+  setHammerMode(enabled = false) {
+    this.hammerMode = Boolean(enabled);
+    if (!this.webglAvailable) return;
+    this.cabinModel.setHammerGuide(this.hammerMode);
+    if (this.hammerMode) {
+      this.setCameraPreset('glass');
+    }
+  }
+
+  resetGlass() {
+    if (!this.webglAvailable) return;
+    this.cabinModel.resetGlassState();
+  }
+
+  setFloodLevel(percent = 0) {
+    if (!this.webglAvailable) {
+      return { percent: 0, waterY: 0, doorPressureKg: 0, phase: 'dry' };
+    }
+    return this.cabinModel.setFloodLevel(percent);
   }
 
   setCameraPreset(presetId = 'cabin') {
@@ -453,6 +477,25 @@ export class EscapeAtlasScene {
       return;
     }
 
+    // v1.2.0 Interactive Hammer Glass-Strike Sandbox
+    if (this.hammerMode) {
+      const visibleGlass = this.cabinModel.glassTargets.filter((m) => m.visible);
+      const glassHits = this._raycaster.intersectObjects(visibleGlass, false);
+      if (glassHits.length > 0) {
+        const hit = glassHits[0];
+        const res = this.cabinModel.strikeGlassPane(hit.object, hit.point);
+        if (res && this.onGlassStrike) {
+          const screenPt = this._projectToScreen(hit.point);
+          this.onGlassStrike({
+            ...res,
+            screenX: screenPt.x,
+            screenY: screenPt.y,
+          });
+        }
+        return;
+      }
+    }
+
     // Standard Interactive Exploration Mode: click beacon or zone mesh
     const beaconPickables = [];
     for (const beacon of this.beacons.values()) {
@@ -461,8 +504,8 @@ export class EscapeAtlasScene {
     const beaconHits = this._raycaster.intersectObjects(beaconPickables, false);
     if (beaconHits.length > 0) {
       const area = beaconHits[0].object.userData.beaconArea;
-      this.focusArea(area, { moveCamera: true, openDoor: true });
-      if (this.onSelectArea) this.onSelectArea(area);
+      const actionRes = this.focusArea(area, { moveCamera: true, openDoor: true });
+      if (this.onSelectArea) this.onSelectArea(area, actionRes);
       return;
     }
 
@@ -472,8 +515,8 @@ export class EscapeAtlasScene {
       const zId = zoneHits[0].object.userData.zoneId;
       const zMeta = CABIN_ZONES[zId];
       if (zMeta && BEACON_AREAS.includes(zMeta.area)) {
-        this.focusArea(zMeta.area, { moveCamera: true, openDoor: true });
-        if (this.onSelectArea) this.onSelectArea(zMeta.area);
+        const actionRes = this.focusArea(zMeta.area, { moveCamera: true, openDoor: true });
+        if (this.onSelectArea) this.onSelectArea(zMeta.area, actionRes);
       }
     }
   }

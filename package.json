@@ -1,7 +1,7 @@
 {
   "name": "pomen-ev-escape-atlas",
-  "version": "1.1.0",
-  "description": "PoMen (破门) — Bilingual (EN/ZH) Interactive 3D EV Emergency Mechanical Release, Cabin Escape & Glass Strike Atlas + <ev-escape-atlas> Web Component & 36-vehicle JSON dataset. Zero external runtime dependencies.",
+  "version": "1.2.0",
+  "description": "PoMen (破门) — Bilingual (EN/ZH) Interactive 3D EV Emergency Mechanical Release, Glass-Hammer Sandbox & Flood Pressure Simulator + <ev-escape-atlas> Web Component & 36-vehicle JSON dataset. Zero external runtime dependencies.",
   "type": "module",
   "main": "./src/lib/index.js",
   "module": "./src/lib/index.js",

@@ -3,21 +3,21 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <title>破门 PoMen · 3D 新能源车断电应急开门与破窗逃生速查图谱</title>
+    <title>破门 PoMen · 3D 新能源车断电逃生与破窗实操沙盒</title>
     <meta
       name="description"
-      content="PoMen (破门) — Interactive 3D EV Emergency Mechanical Release, Cabin Escape & Glass Strike Atlas. Zero-dependency Three.js 3D cabin covering 36 global EVs (Tesla, Rivian, Xiaomi SU7, BYD, IONIQ 5, Kia EV6, Mustang Mach-E, ZEEKR, NIO), laminated glass warnings & 15s blackout drill."
+      content="PoMen (破门) — Interactive 3D EV Emergency Mechanical Release, Glass Hammer Sandbox & Flood Water-Pressure Simulator across 36 global EVs."
     />
     <meta name="theme-color" content="#090b10" />
 
     <!-- OpenGraph & Twitter Social Preview Meta Tags -->
     <meta
       property="og:title"
-      content="破门 PoMen — 3D EV Emergency Mechanical Release & Cabin Escape Atlas"
+      content="破门 PoMen — 3D EV Emergency Release, Glass Hammer & Flood Simulator"
     />
     <meta
       property="og:description"
-      content="Where is your EV's manual door release when 12V power dies? Interactive 3D cutaway atlas for 36 global EVs, laminated glass warnings, printable PNG rescue cards & 15-second blackout drill."
+      content="Hands-on 3D EV cabin escape sandbox: pull hidden door releases, smash tempered vs laminated glass with a 3D hammer, and simulate flood water pressure across 36 EVs."
     />
     <meta property="og:type" content="website" />
     <meta property="og:url" content="https://aicuc.github.io/ev-escape-atlas/" />
@@ -28,11 +28,11 @@
     <meta name="twitter:card" content="summary_large_image" />
     <meta
       name="twitter:title"
-      content="PoMen (破门) — Interactive 3D EV Emergency Escape & Glass Strike Atlas"
+      content="PoMen (破门) — 3D EV Cabin Escape & Glass-Strike Sandbox"
     />
     <meta
       name="twitter:description"
-      content="Zero-dependency Three.js 3D cabin atlas mapping hidden emergency releases & laminated side glass across 36 EVs."
+      content="Zero-dependency Three.js 3D EV cabin sandbox: hidden releases, 3D glass hammer test & flood door-pressure physics."
     />
     <meta
       name="twitter:image"
@@ -50,58 +50,47 @@
   </head>
   <body>
     <div class="cockpit-shell" id="appRoot">
-      <!-- Top Tactical Rescue Command Bar -->
+      <!-- Compact Single-Line Tactical Command Bar -->
       <header class="hud-topbar" role="banner">
         <div class="brand-cluster">
           <div class="brand-emblem" aria-hidden="true">
-            <span class="emblem-corner"></span>
             <span class="emblem-code">PM-30S</span>
           </div>
-          <div class="brand-titles">
-            <div class="brand-title-row">
-              <h1>破门 <span class="en-tag">PoMen</span></h1>
-              <span
-                class="gb-pill"
-                id="gbRefPill"
-                title="参考 GB 48001—2026《汽车车门把手安全技术要求》安全科普导向"
-              >
-                GB 48001—2026 科普参考
-              </span>
-            </div>
-            <p class="brand-subtitle" id="brandSubtitle">
-              3D 新能源车断电应急开门与破窗逃生速查图谱 · Golden 15–30s Cabin Escape Atlas
-            </p>
-          </div>
+          <h1>破门 <span class="en-tag">PoMen</span></h1>
+          <button
+            type="button"
+            class="hud-ghost-btn wide-toggle-btn"
+            id="wideCabinBtn"
+            aria-pressed="false"
+            title="Collapse or expand sidebars for full-screen 3D sandbox"
+          >
+            ⇄ 宽屏座舱
+          </button>
         </div>
 
         <div class="topbar-controls">
-          <div class="mode-segmented" role="group" aria-label="3D Visual Render Mode">
-            <button type="button" class="mode-btn active" data-mode="tactical">战术救援</button>
-            <button type="button" class="mode-btn" data-mode="xray">LiDAR 透视</button>
-            <button type="button" class="mode-btn" data-mode="blueprint">工程制图</button>
+          <div class="mode-segmented" role="group" aria-label="3D Render Mode">
+            <button type="button" class="mode-btn active" data-mode="tactical">战术</button>
+            <button type="button" class="mode-btn" data-mode="xray">透视</button>
+            <button type="button" class="mode-btn" data-mode="blueprint">制图</button>
           </div>
+
+          <button
+            type="button"
+            class="hud-ghost-btn hammer-toggle-btn"
+            id="hammerModeBtn"
+            aria-pressed="false"
+          >
+            🔨 破窗实测
+          </button>
 
           <button type="button" class="drill-cta-btn" id="drillToggleBtn">
             <span class="drill-pulse-dot" aria-hidden="true"></span>
-            <span id="drillToggleLabel">⏱️ 15秒断电盲测</span>
+            <span id="drillToggleLabel">⏱️ 15s盲测</span>
           </button>
 
-          <button
-            type="button"
-            class="hud-ghost-btn"
-            id="shareRescueBtn"
-            title="Copy rescue summary & deep link"
-          >
-            🔗 分享速查
-          </button>
-
-          <button
-            type="button"
-            class="hud-ghost-btn accent-cyan"
-            id="openContribBtn"
-            title="Zero-code wizard to add a new EV model via PR or Issue"
-          >
-            ➕ 贡献车型
+          <button type="button" class="hud-ghost-btn accent-cyan" id="openContribBtn">
+            ➕ 车型
           </button>
 
           <a
@@ -110,17 +99,11 @@
             href="https://github.com/aicuc/ev-escape-atlas"
             target="_blank"
             rel="noopener noreferrer"
-            title="Star aicuc/ev-escape-atlas on GitHub"
           >
             ⭐ Star
           </a>
 
-          <button
-            type="button"
-            class="hud-ghost-btn lang-switch-btn"
-            id="langToggleBtn"
-            title="Switch interface language (中文 / English)"
-          >
+          <button type="button" class="hud-ghost-btn lang-switch-btn" id="langToggleBtn">
             🌐 EN
           </button>
         </div>
@@ -129,19 +112,19 @@
       <!-- Mobile Quick Navigation Switcher (<= 900px) -->
       <nav class="mobile-pane-tabs" aria-label="Mobile View Switcher">
         <button type="button" class="mob-tab" data-pane="fleet">
-          <span id="mobFleetLabel">🚘 选车型</span> (<span id="mobCount">36</span>)
+          <span id="mobFleetLabel">🚘 车型</span> (<span id="mobCount">36</span>)
         </button>
         <button type="button" class="mob-tab active" data-pane="stage" id="mobStageTab">
-          🎯 3D 座舱
+          🎯 3D 沙盒
         </button>
         <button type="button" class="mob-tab" data-pane="dossier" id="mobDossierTab">
-          📋 逃生档案
+          📋 速查
         </button>
       </nav>
 
       <!-- 3-Column Zero-Outer-Scroll Tactical Workspace -->
-      <main class="cockpit-main">
-        <!-- Left Panel: Fleet Directory & Scenario Filter -->
+      <main class="cockpit-main" id="cockpitMain">
+        <!-- Left Panel: Compact Fleet Selector -->
         <aside class="fleet-sidebar" id="fleetPane" aria-label="EV Fleet Directory">
           <div class="sidebar-search-box">
             <div class="search-input-wrap">
@@ -151,21 +134,15 @@
                 id="vehicleSearchInput"
                 placeholder="搜车型/痛点：Model Y、Rivian、夹胶..."
                 autocomplete="off"
-                aria-label="Search EV model or emergency escape keyword"
+                aria-label="Search EV model"
               />
-              <kbd class="shortcut-kbd" title="Press / to search">/</kbd>
+              <kbd class="shortcut-kbd">/</kbd>
             </div>
 
             <div class="filter-meta-bar">
-              <span class="fleet-counter" id="fleetStatsText">匹配 36 / 36 款车型</span>
-              <button
-                type="button"
-                class="fav-filter-btn"
-                id="favFilterBtn"
-                aria-pressed="false"
-                title="Filter saved favorite vehicles"
-              >
-                ★ 常用收藏 (<span id="favCountBadge">0</span>)
+              <span class="fleet-counter" id="fleetStatsText">36 / 36 款</span>
+              <button type="button" class="fav-filter-btn" id="favFilterBtn" aria-pressed="false">
+                ★ (3)
               </button>
             </div>
 
@@ -180,11 +157,11 @@
           <div class="scroll-body fleet-list" id="vehicleList" role="listbox" aria-label="EV List"></div>
         </aside>
 
-        <!-- Center Panel: Interactive 3D EV Cutaway Stage -->
-        <section class="stage-viewport active-mob-pane" id="stagePane" aria-label="3D EV Cabin Stage">
+        <!-- Center Panel: Interactive 3D EV Sandbox Stage -->
+        <section class="stage-viewport active-mob-pane" id="stagePane" aria-label="3D EV Cabin Sandbox">
           <div class="canvas-mount" id="canvasContainer"></div>
 
-          <!-- Dynamic SVG Leader Line connecting #hotspotCard to 3D Release Point -->
+          <!-- Dynamic SVG Leader Line -->
           <svg class="leader-svg" id="leaderSvg" aria-hidden="true">
             <line id="leaderLine" x1="0" y1="0" x2="0" y2="0" />
             <circle id="leaderTargetDot" cx="0" cy="0" r="5" />
@@ -194,36 +171,76 @@
           <!-- Floating Projected 2D Tactical Zone Badges -->
           <div class="stage-pins-layer" id="stagePinsLayer"></div>
 
-          <!-- Top-Left Live Vehicle Telemetry Overlay -->
+          <!-- Floating 2D Hammer Impact Feedback Layer -->
+          <div class="impact-pop-layer" id="impactPopLayer" aria-live="polite"></div>
+
+          <!-- Top-Left Compact Vehicle Telemetry Pill -->
           <div class="stage-telemetry" id="stageTelemetry">
             <div class="telemetry-head">
-              <span class="telemetry-tag" id="telCategory">家用SUV</span>
               <strong id="telVehicleName">Tesla Model Y</strong>
               <span class="telemetry-code" id="telCoord">XYZ [+0.77, +0.35, -0.52]m</span>
             </div>
             <div class="telemetry-badges" id="telBadges"></div>
           </div>
 
-          <!-- Tethered HUD Action Callout Card -->
-          <article class="hotspot-card" id="hotspotCard" aria-live="polite">
-            <div class="hotspot-card-header">
-              <span class="hotspot-zone-pill" id="hotspotZonePill">后排断电解锁</span>
-              <button type="button" class="hotspot-replay-btn" id="replayDoorAnimBtn">
-                ▶ 演示开门动作
+          <!-- Top-Right Hands-On Physics Sandbox Controls (Flood Slider + Glass Reset) -->
+          <div class="sandbox-controls-bar" id="sandboxBar">
+            <div class="flood-sim-row">
+              <label class="flood-label" for="floodRangeInput" id="floodSliderLabel">
+                🌊 落水水位
+              </label>
+              <input
+                type="range"
+                id="floodRangeInput"
+                min="0"
+                max="100"
+                step="1"
+                value="0"
+                aria-label="Flood water depth simulator"
+              />
+              <span class="flood-pct" id="floodPctVal">0%</span>
+              <button
+                type="button"
+                class="sandbox-mini-btn"
+                id="resetFloodBtn"
+                title="Reset flood water"
+                hidden
+              >
+                ↺
               </button>
             </div>
-            <h2 class="hotspot-title" id="hotspotTitle">后门下方储物槽底胶垫内机械拉索</h2>
-            <ol class="hotspot-steps" id="hotspotSteps"></ol>
-            <p class="hotspot-warning" id="hotspotWarning"></p>
+            <div class="sandbox-status-row">
+              <span class="flood-status-pill" id="floodStatusPill">路面干燥 · 0 kg</span>
+              <button type="button" class="sandbox-mini-btn cyan" id="resetGlassBtn" hidden>
+                ↺ 复原玻璃
+              </button>
+            </div>
+          </div>
+
+          <!-- Hammer Active Mode Banner -->
+          <div class="hammer-guide-pill" id="hammerGuidePill" hidden>
+            <span id="hammerGuideText">🔨 请直接点击 3D 车窗（测试四角 vs 中心 vs 夹胶玻璃）！</span>
+          </div>
+
+          <!-- Ultra-Concise Visual Action-Chip Callout Card -->
+          <article class="hotspot-card" id="hotspotCard" aria-live="polite">
+            <div class="hotspot-card-header">
+              <span class="hotspot-zone-pill" id="hotspotZonePill">② 后排解锁 · ●●●●●</span>
+              <button type="button" class="hotspot-replay-btn" id="replayDoorAnimBtn">
+                🔓 拉动开门
+              </button>
+            </div>
+            <div class="action-chip-flow" id="hotspotChips"></div>
+            <div class="hotspot-micro-hint" id="hotspotWarning"></div>
           </article>
 
           <!-- 15-Second Emergency Blind Drill Overlay -->
           <div class="drill-hud-overlay" id="drillHudOverlay" hidden>
             <div class="drill-banner">
               <div class="drill-banner-top">
-                <span class="drill-alert-chip" id="drillChipLabel">🚨 黄金 15 秒断电盲测演练</span>
+                <span class="drill-alert-chip" id="drillChipLabel">🚨 黄金 15 秒断电盲测</span>
                 <div class="drill-timer-box">
-                  <span class="drill-timer-label" id="drillRemainLabel">剩余逃生窗口</span>
+                  <span class="drill-timer-label" id="drillRemainLabel">剩余窗口</span>
                   <strong class="drill-timer-val" id="drillTimerVal">15.0s</strong>
                 </div>
                 <div class="drill-banner-actions">
@@ -239,17 +256,17 @@
 
             <div class="drill-result-card" id="drillResultCard" hidden>
               <div class="drill-result-header">
-                <span class="drill-grade-badge" id="drillGradeBadge">S 级 · 秒速脱困</span>
-                <span class="drill-metrics" id="drillMetricsText">反应耗时 3.2s · 空间误差 0.04m</span>
+                <span class="drill-grade-badge" id="drillGradeBadge">S 级</span>
+                <span class="drill-metrics" id="drillMetricsText"></span>
               </div>
-              <h3 id="drillResultTitle">精准命中机械解锁机构！</h3>
+              <h3 id="drillResultTitle"></h3>
               <p id="drillResultDesc"></p>
               <div class="drill-result-actions">
                 <button type="button" class="drill-cta-btn compact" id="drillRetryRandomBtn">
-                  ⚡ 再测下一辆高频车型
+                  ⚡ 下一辆
                 </button>
                 <button type="button" class="hud-ghost-btn compact" id="drillInspectBtn">
-                  查看该车完整逃生档案
+                  查看速查卡
                 </button>
               </div>
             </div>
@@ -273,14 +290,12 @@
               <span class="cam-idx">04</span><span class="cam-txt">尾箱逃生</span>
             </button>
             <span class="dock-sep" aria-hidden="true"></span>
-            <button type="button" class="cam-btn tour-btn" id="autoTourBtn">
-              ▶ 自动巡检
-            </button>
+            <button type="button" class="cam-btn tour-btn" id="autoTourBtn">▶ 巡检</button>
           </div>
         </section>
 
-        <!-- Right Panel: Detailed Vehicle Escape Dossier -->
-        <aside class="escape-dossier" id="dossierPane" aria-label="Vehicle Escape Dossier">
+        <!-- Right Panel: Low-Text Visual Action Dossier -->
+        <aside class="escape-dossier" id="dossierPane" aria-label="Vehicle Quick Escape Board">
           <div class="dossier-header" id="dossierHeader"></div>
           <div class="scroll-body dossier-body" id="dossierBody"></div>
         </aside>
@@ -298,10 +313,8 @@
         <div class="hud-modal-card">
           <div class="hud-modal-header">
             <div>
-              <h2 id="contribModalTitle">➕ 零代码贡献新车型逃生数据 (Add My EV Wizard)</h2>
-              <p id="contribModalSub">
-                填写实车机械解锁与车窗参数，自动生成标准 JSON 片段，一键提交 PR 或 GitHub Issue！
-              </p>
+              <h2 id="contribModalTitle">➕ 零代码贡献新车型</h2>
+              <p id="contribModalSub"></p>
             </div>
             <button type="button" class="hud-mini-btn danger" id="closeContribBtn" aria-label="Close">
               ✕
@@ -327,62 +340,54 @@
               </select>
             </label>
             <label class="contrib-field">
-              <span id="lblContribExt">车外门把手类型 (Exterior Handle)</span>
+              <span id="lblContribExt">车外门把手 (Exterior Handle)</span>
               <select id="inContribExt">
-                <option value="flush-pop">平推弹出式隐藏把手 (flush-pop)</option>
-                <option value="flip-lever">翘板按压式隐藏把手 (flip-lever)</option>
-                <option value="pocket-semi">半隐藏内抠微动开关 (pocket-semi)</option>
-                <option value="traditional">传统外拉式机械把手 (traditional)</option>
+                <option value="flush-pop">平推隐藏把手 (flush-pop)</option>
+                <option value="flip-lever">翘板隐藏把手 (flip-lever)</option>
+                <option value="pocket-semi">半隐藏微动开关 (pocket-semi)</option>
+                <option value="traditional">传统机械把手 (traditional)</option>
               </select>
             </label>
             <label class="contrib-field">
-              <span id="lblContribFrontZone">主驾机械解锁位置 (Front Zone)</span>
+              <span id="lblContribFrontZone">主驾解锁区 (Front Zone)</span>
               <select id="inContribFrontZone">
-                <option value="front-handle-double-pull">常规内扣手连拉2次 (front-handle-double-pull)</option>
-                <option value="front-armrest-lever">扶手前端上提拨片 (front-armrest-lever)</option>
-                <option value="front-armrest-under" selected>扶手下沿隐藏拨杆 (front-armrest-under)</option>
-                <option value="front-pocket-lever">门板储物格内拉柄 (front-pocket-lever)</option>
-                <option value="front-speaker-dial">音响上方旋转拨盘 (front-speaker-dial)</option>
+                <option value="front-handle-double-pull">内扣手连拉2次 (front-handle-double-pull)</option>
+                <option value="front-armrest-lever">扶手前端拨片 (front-armrest-lever)</option>
+                <option value="front-armrest-under" selected>扶手下沿暗拨杆 (front-armrest-under)</option>
+                <option value="front-pocket-lever">门槽内拉柄 (front-pocket-lever)</option>
+                <option value="front-speaker-dial">音响旋转拨盘 (front-speaker-dial)</option>
               </select>
             </label>
             <label class="contrib-field">
-              <span id="lblContribRearZone">后排机械解锁位置 (Rear Zone)</span>
+              <span id="lblContribRearZone">后排解锁区 (Rear Zone)</span>
               <select id="inContribRearZone">
-                <option value="rear-handle-double-pull">后门常规内扣手连拉2次 (rear-handle-double-pull)</option>
-                <option value="rear-armrest-lever">后门扶手下/前端拨杆 (rear-armrest-lever)</option>
-                <option value="rear-pocket-lever">后门储物格内拉柄 (rear-pocket-lever)</option>
-                <option value="rear-pocket-flap" selected>后门储物槽胶垫/盲盖内拉索 (rear-pocket-flap)</option>
-                <option value="rear-sliding-lever">MPV 侧滑门竖直拉手 (rear-sliding-lever)</option>
+                <option value="rear-handle-double-pull">内扣手连拉2次 (rear-handle-double-pull)</option>
+                <option value="rear-armrest-lever">扶手下拨杆 (rear-armrest-lever)</option>
+                <option value="rear-pocket-lever">门槽内拉柄 (rear-pocket-lever)</option>
+                <option value="rear-pocket-flap" selected>槽底胶垫/盲盖拉索 (rear-pocket-flap)</option>
+                <option value="rear-sliding-lever">MPV 侧滑门竖把 (rear-sliding-lever)</option>
               </select>
             </label>
             <label class="contrib-field">
-              <span id="lblContribFrontStep">主驾断电开门步骤 (Front Action)</span>
-              <input
-                type="text"
-                id="inContribFrontStep"
-                value="手伸入扶手下沿向上提拉机械拨杆推门"
-              />
+              <span id="lblContribFrontStep">主驾开门动作 (Front Action)</span>
+              <input type="text" id="inContribFrontStep" value="扶手下沿上提机械拨杆推门" />
             </label>
             <label class="contrib-field">
-              <span id="lblContribRearStep">后排断电开门步骤 (Rear Action)</span>
-              <input
-                type="text"
-                id="inContribRearStep"
-                value="掀开后门底部储物槽胶垫抠开小盖拉动拉索（无后风挡注意侧窗）"
-              />
+              <span id="lblContribRearStep">后排开门动作 (Rear Action)</span>
+              <input type="text" id="inContribRearStep" value="掀槽底胶垫抠开小盖拉拉索" />
             </label>
             <label class="contrib-field">
-              <span id="lblContribGlassF">前排侧窗玻璃 (Front Side Glass)</span>
+              <span id="lblContribGlassF">前侧窗 (Front Side Glass)</span>
               <select id="inContribGlassF">
-                <option value="laminated" selected>双层夹胶隔音玻璃 (laminated)</option>
-                <option value="tempered">单层钢化玻璃 (tempered)</option>
+                <option value="laminated" selected>双层夹胶 (laminated)</option>
+                <option value="tempered">单层钢化 (tempered)</option>
               </select>
             </label>
             <label class="contrib-field">
-              <span id="lblContribGlassR">后排侧窗玻璃 (Rear Side Glass)</span>
+              <span id="lblContribGlassR">后侧窗 (Rear Side Glass)</span>
               <select id="inContribGlassR">
-                <option value="tempered" selected>单层钢化玻璃 (tempered)</option>
-                <option value="laminated">双层夹胶隔音玻璃 (laminated)</option>
+                <option value="tempered" selected>单层钢化 (tempered)</option>
+                <option value="laminated">双层夹胶 (laminated)</option>
               </select>
             </label>
           </div>
@@ -391,7 +396,7 @@
 
           <div class="contrib-cta-row">
             <button type="button" class="drill-cta-btn compact" id="copyContribJsonBtn">
-              📋 复制 JSON 片段
+              📋 复制 JSON
             </button>
             <a
               class="hud-ghost-btn compact"
@@ -400,7 +405,7 @@
               target="_blank"
               rel="noopener noreferrer"
             >
-              🍴 Fork 并编辑 vehicles.js
+              🍴 Fork 编辑 vehicles.js
             </a>
             <a
               class="hud-ghost-btn accent-cyan compact"
@@ -409,7 +414,7 @@
               target="_blank"
               rel="noopener noreferrer"
             >
-              📝 一键提交预填 GitHub Issue
+              📝 提交 GitHub Issue
             </a>
           </div>
         </div>

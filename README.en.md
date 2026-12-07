@@ -37,8 +37,11 @@ When an electric vehicle suffers a **12V low-voltage blackout** after a severe c
 
 ---
 
-## Key Features
+## Key Interactive Features (v1.2.0 Sandbox Edition)
 
+- **🔨 3D Glass Hammer Sandbox (`Hammer Test`)**: Wield a virtual tungsten breaker directly on any 3D window pane — experience **laminated PVB spiderweb bounce**, **tempered center-stress metallic ping**, and **tempered 4-corner crystalline shard shattering** with procedural Web Audio SFX.
+- **🌊 3D Flood Water-Pressure Simulator (`0% → 100%`)**: Drag the live flood slider to raise an animated 3D water plane around the cabin and feel how `580 kg` of external hydrostatic force pins hinged doors shut between `26%–88%` submersion.
+- **⇄ Low-Text Action-Chip HUD & Wide-Cabin Mode**: Slashed verbose prose by 70%+ in favor of visual **`① ➔ ② ➔ ③` step chips** and a 1-click collapsible full-screen 3D stage.
 - **Articulated 3D Procedural EV Cutaway (`src/scene/`)**: Pure Three.js procedural vehicle anatomy with swinging front/rear hinged doors, translating MPV sliding doors, lifting rubber door-pocket mats exposing hidden red release cables, folding 60/40 rear seats, opening tailgates, removable steel headrest prongs, and animated 3D directional pull-vector arrows.
 - **Tempered vs. Laminated Glazing Visual Coding**: Single-pane **tempered** side windows light up with **4 Emerald Corner Strike Reticles**, while **acoustic laminated** windows display **Crimson Diagonal Crosshatches (`✕`)** warning that standard safety hammers will not shatter them.
 - **⏱️ 15-Second Blackout Escape Drill**: Drops you into a randomized 12V power-loss scenario with all labels hidden. Clicking the dead electronic door switch triggers an instant trap warning, measures reaction time & 3D spatial click error (in meters), and draws a 3D cyan correction tube to the true mechanical release.

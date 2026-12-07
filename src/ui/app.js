@@ -1,5 +1,6 @@
 /**
- * PoMen (破门) — Main Tactical Rescue HUD Controller (v1.1.0 Global Edition)
+ * PoMen (破门) — Main Tactical Rescue Sandbox Controller (v1.2.0 Interactive Edition)
+ * Minimal text density + hands-on 3D door latch, glass-hammer & flood-pressure physics.
  */
 import {
   CABIN_ZONES,
@@ -9,8 +10,15 @@ import {
   vehicles,
 } from '../data/index.js';
 import { EscapeAtlasScene } from '../scene/escape-scene.js';
-import { UI_STRINGS, localizeVehicle } from './i18n.js';
+import { UI_STRINGS, getActionFlowChips, localizeVehicle } from './i18n.js';
 import { exportVehicleRescueCardPng } from './rescue-card-png.js';
+import {
+  playLaminatedThudSfx,
+  playLatchClickSfx,
+  playTemperedCenterPingSfx,
+  playTemperedShatterSfx,
+  playWaterBlockedSfx,
+} from './sfx.js';
 
 const FAV_STORAGE_KEY = 'pomen_ev_escape_favorites_v1';
 const LANG_STORAGE_KEY = 'pomen_ev_escape_lang_v1';
@@ -25,6 +33,15 @@ function escapeHtml(str) {
     .replaceAll('<', '&lt;')
     .replaceAll('>', '&gt;')
     .replaceAll('"', '&quot;');
+}
+
+function renderFlowChipsHtml(chips) {
+  return chips
+    .map((chip, idx) => {
+      const sep = idx < chips.length - 1 ? '<span class="chip-arrow" aria-hidden="true">➔</span>' : '';
+      return `<span class="step-chip">${escapeHtml(chip)}</span>${sep}`;
+    })
+    .join('');
 }
 
 function loadFavorites() {
@@ -42,7 +59,7 @@ function saveFavorites(favSet) {
   try {
     localStorage.setItem(FAV_STORAGE_KEY, JSON.stringify([...favSet]));
   } catch {
-    // Ignore private browsing quota errors
+    // Ignore storage error
   }
 }
 
@@ -71,11 +88,13 @@ function parseUrlParams() {
   const zone = params.get('zone');
   const mode = params.get('mode');
   const lang = params.get('lang');
+  const flood = Number(params.get('flood') || 0);
   return {
     carId: getVehicle(carId) ? carId : 'tesla-model-y',
     zone: VALID_ZONES.has(zone) ? zone : 'rear',
     mode: VALID_MODES.has(mode) ? mode : 'tactical',
     lang: loadInitialLang(lang),
+    flood: Number.isFinite(flood) ? Math.max(0, Math.min(100, Math.round(flood))) : 0,
   };
 }
 
@@ -90,6 +109,10 @@ function initApp() {
     query: '',
     favoritesOnly: false,
     favorites: loadFavorites(),
+    wideCabin: false,
+    hammerMode: false,
+    glassDamaged: false,
+    floodPercent: initial.flood,
     drillRunning: false,
     drillOverlayOpen: false,
     drillStartTime: 0,
@@ -100,11 +123,11 @@ function initApp() {
   };
 
   const dom = {
-    gbRefPill: document.getElementById('gbRefPill'),
-    brandSubtitle: document.getElementById('brandSubtitle'),
+    cockpitMain: document.getElementById('cockpitMain'),
+    wideCabinBtn: document.getElementById('wideCabinBtn'),
+    hammerModeBtn: document.getElementById('hammerModeBtn'),
     drillToggleBtn: document.getElementById('drillToggleBtn'),
     drillToggleLabel: document.getElementById('drillToggleLabel'),
-    shareRescueBtn: document.getElementById('shareRescueBtn'),
     openContribBtn: document.getElementById('openContribBtn'),
     githubStarLink: document.getElementById('githubStarLink'),
     langToggleBtn: document.getElementById('langToggleBtn'),
@@ -126,17 +149,26 @@ function initApp() {
     leaderTargetDot: document.getElementById('leaderTargetDot'),
     leaderTargetRing: document.getElementById('leaderTargetRing'),
     stagePinsLayer: document.getElementById('stagePinsLayer'),
+    impactPopLayer: document.getElementById('impactPopLayer'),
 
     stageTelemetry: document.getElementById('stageTelemetry'),
-    telCategory: document.getElementById('telCategory'),
     telVehicleName: document.getElementById('telVehicleName'),
     telCoord: document.getElementById('telCoord'),
     telBadges: document.getElementById('telBadges'),
 
+    sandboxBar: document.getElementById('sandboxBar'),
+    floodSliderLabel: document.getElementById('floodSliderLabel'),
+    floodRangeInput: document.getElementById('floodRangeInput'),
+    floodPctVal: document.getElementById('floodPctVal'),
+    resetFloodBtn: document.getElementById('resetFloodBtn'),
+    floodStatusPill: document.getElementById('floodStatusPill'),
+    resetGlassBtn: document.getElementById('resetGlassBtn'),
+    hammerGuidePill: document.getElementById('hammerGuidePill'),
+    hammerGuideText: document.getElementById('hammerGuideText'),
+
     hotspotCard: document.getElementById('hotspotCard'),
     hotspotZonePill: document.getElementById('hotspotZonePill'),
-    hotspotTitle: document.getElementById('hotspotTitle'),
-    hotspotSteps: document.getElementById('hotspotSteps'),
+    hotspotChips: document.getElementById('hotspotChips'),
     hotspotWarning: document.getElementById('hotspotWarning'),
     replayDoorAnimBtn: document.getElementById('replayDoorAnimBtn'),
     autoTourBtn: document.getElementById('autoTourBtn'),
@@ -198,7 +230,8 @@ function initApp() {
     btn.className = 'stage-pin';
     btn.addEventListener('click', () => {
       stopAutoTour();
-      selectArea(area, { moveCamera: true });
+      if (state.hammerMode && area !== 'glass') setHammerMode(false);
+      selectArea(area, { moveCamera: true, playAudio: true });
     });
     dom.stagePinsLayer.appendChild(btn);
     pinButtons.set(area, btn);
@@ -207,8 +240,9 @@ function initApp() {
   const scene = new EscapeAtlasScene(dom.canvasContainer, {
     initialArea: state.activeArea,
     initialMode: state.visualMode,
-    onSelectArea: (area) => {
+    onSelectArea: (area, actionRes) => {
       stopAutoTour();
+      handleDoorActionAudio(area, actionRes);
       selectArea(area, { moveCamera: false, skipSceneFocus: true });
     },
     onFrameOverlay: (frame) => {
@@ -217,7 +251,101 @@ function initApp() {
     onDrillAttempt: (attempt) => {
       finishBlindDrill(attempt);
     },
+    onGlassStrike: (strike) => {
+      handleGlassStrikeFeedback(strike);
+    },
   });
+
+  function handleDoorActionAudio(area, actionRes) {
+    if (actionRes && actionRes.blockedByWater) {
+      playWaterBlockedSfx();
+      showToast(t().sandbox.floodDoorBlocked(actionRes.doorPressureKg));
+    } else if (area === 'front' || area === 'rear' || area === 'trunk') {
+      playLatchClickSfx();
+    }
+  }
+
+  function spawnImpactPopup(text, variant, x, y) {
+    const badge = document.createElement('div');
+    badge.className = `impact-pop-badge ${variant}`;
+    badge.textContent = text;
+    badge.style.left = `${Math.max(90, Math.min((dom.stagePane.clientWidth || 600) - 90, x))}px`;
+    badge.style.top = `${Math.max(60, y)}px`;
+    dom.impactPopLayer.appendChild(badge);
+    setTimeout(() => {
+      if (badge.parentNode) badge.parentNode.removeChild(badge);
+    }, 1500);
+  }
+
+  function handleGlassStrikeFeedback({ outcome, screenX, screenY }) {
+    state.glassDamaged = true;
+    dom.resetGlassBtn.hidden = false;
+    const sb = t().sandbox;
+
+    if (outcome === 'laminated-bounce') {
+      playLaminatedThudSfx();
+      spawnImpactPopup(sb.hitLaminated, 'laminated', screenX, screenY);
+    } else if (outcome === 'tempered-center-bounce') {
+      playTemperedCenterPingSfx();
+      spawnImpactPopup(sb.hitCenter, 'center', screenX, screenY);
+    } else if (outcome === 'tempered-shatter') {
+      playTemperedShatterSfx();
+      spawnImpactPopup(sb.hitCorner, 'shatter', screenX, screenY);
+    }
+  }
+
+  function setHammerMode(enabled) {
+    if (state.drillOverlayOpen && enabled) closeBlindDrill();
+    if (enabled) stopAutoTour();
+    state.hammerMode = Boolean(enabled);
+    dom.hammerModeBtn.classList.toggle('active', state.hammerMode);
+    dom.hammerModeBtn.setAttribute('aria-pressed', String(state.hammerMode));
+    dom.hammerModeBtn.textContent = state.hammerMode
+      ? t().sandbox.hammerActive
+      : t().sandbox.hammerIdle;
+    dom.stagePane.classList.toggle('hammer-active', state.hammerMode);
+    dom.hammerGuidePill.hidden = !state.hammerMode;
+    dom.resetGlassBtn.hidden = !(state.hammerMode || state.glassDamaged);
+
+    if (state.hammerMode) {
+      state.activeArea = 'glass';
+      renderHudCallout();
+      renderDossier();
+    }
+    scene.setHammerMode(state.hammerMode);
+  }
+
+  function applyFloodSimulation(percent) {
+    const flood = scene.setFloodLevel(percent);
+    state.floodPercent = flood.percent;
+    dom.floodRangeInput.value = String(flood.percent);
+    dom.floodPctVal.textContent = `${flood.percent}%`;
+    dom.resetFloodBtn.hidden = flood.percent === 0;
+
+    const sb = t().sandbox;
+    dom.floodStatusPill.className = `flood-status-pill ${flood.phase}`;
+    if (flood.phase === 'dry') {
+      dom.floodStatusPill.textContent = sb.floodDry;
+    } else if (flood.phase === 'golden') {
+      dom.floodStatusPill.textContent = sb.floodGolden(flood.doorPressureKg);
+    } else if (flood.phase === 'locked') {
+      dom.floodStatusPill.textContent = sb.floodLocked(flood.doorPressureKg);
+    } else {
+      dom.floodStatusPill.textContent = sb.floodEqual(flood.doorPressureKg);
+    }
+  }
+
+  function toggleWideCabin() {
+    state.wideCabin = !state.wideCabin;
+    dom.cockpitMain.classList.toggle('wide-cabin', state.wideCabin);
+    dom.wideCabinBtn.classList.toggle('active', state.wideCabin);
+    dom.wideCabinBtn.setAttribute('aria-pressed', String(state.wideCabin));
+    dom.wideCabinBtn.textContent = state.wideCabin
+      ? t().sandbox.wideActive
+      : t().sandbox.wideIdle;
+    setTimeout(() => scene.resize(), 195);
+    requestAnimationFrame(() => scene.resize());
+  }
 
   function syncUrlState() {
     const url = new URL(window.location.href);
@@ -239,7 +367,7 @@ function initApp() {
     if (toastTimer) clearTimeout(toastTimer);
     toastTimer = setTimeout(() => {
       dom.hudToast.hidden = true;
-    }, 2800);
+    }, 2600);
   }
 
   function switchMobilePane(paneName) {
@@ -263,10 +391,15 @@ function initApp() {
     const str = t();
     document.documentElement.lang = state.lang === 'en' ? 'en' : 'zh-CN';
 
-    dom.gbRefPill.textContent = str.gbBadge;
-    dom.brandSubtitle.textContent = str.subtitle;
+    dom.wideCabinBtn.textContent = state.wideCabin ? str.sandbox.wideActive : str.sandbox.wideIdle;
+    dom.hammerModeBtn.textContent = state.hammerMode
+      ? str.sandbox.hammerActive
+      : str.sandbox.hammerIdle;
+    dom.hammerGuideText.textContent = str.sandbox.hammerTip;
+    dom.floodSliderLabel.textContent = str.sandbox.floodLabel;
+    dom.resetGlassBtn.textContent = str.sandbox.resetGlass;
+
     dom.drillToggleLabel.textContent = str.drillBtn;
-    dom.shareRescueBtn.textContent = str.shareBtn;
     dom.openContribBtn.textContent = str.addEvBtn;
     dom.githubStarLink.textContent = str.starBtn;
     dom.langToggleBtn.textContent = str.langBtn;
@@ -293,7 +426,6 @@ function initApp() {
       pin.textContent = str.pins[area];
     }
 
-    // Drill labels
     dom.drillChipLabel.textContent = str.drill.chip;
     dom.drillRemainLabel.textContent = str.drill.remain;
     dom.drillNextBtn.textContent = str.drill.next;
@@ -301,7 +433,6 @@ function initApp() {
     dom.drillRetryRandomBtn.textContent = str.drill.retry;
     dom.drillInspectBtn.textContent = str.drill.inspect;
 
-    // Contributor modal labels
     dom.contribModalTitle.textContent = str.contrib.title;
     dom.contribModalSub.textContent = str.contrib.subtitle;
     document.getElementById('lblContribBrand').textContent = str.contrib.brandLabel;
@@ -317,6 +448,8 @@ function initApp() {
     dom.copyContribJsonBtn.textContent = str.contrib.copyJson;
     dom.forkEditGithubLink.textContent = str.contrib.forkEdit;
     dom.submitContribIssueLink.textContent = str.contrib.submitIssue;
+
+    applyFloodSimulation(state.floodPercent);
   }
 
   function renderScenarioPills() {
@@ -329,7 +462,6 @@ function initApp() {
         aria-selected="${state.scenario === sc.id}"
         class="scenario-pill ${state.scenario === sc.id ? 'active' : ''}"
         data-scenario="${escapeHtml(sc.id)}"
-        title="${escapeHtml(sc.description)}"
       >
         ${escapeHtml(str.scenarios[sc.id] || sc.label)}
       </button>
@@ -420,7 +552,6 @@ function initApp() {
         const isStarred = state.favorites.has(rawV.id);
         const rearBadge = getRearBadgeMeta(v);
         const glassBadge = getGlassBadgeMeta(v);
-        const isTaxi = rawV.category === '网约车高频';
 
         return `
         <div
@@ -430,10 +561,7 @@ function initApp() {
           data-car-id="${escapeHtml(rawV.id)}"
         >
           <div class="vehicle-card-top">
-            <div>
-              <span class="vehicle-name">${escapeHtml(v.name)}</span>
-              <span class="vehicle-cat ${isTaxi ? 'taxi' : ''}">${escapeHtml(v.category)}</span>
-            </div>
+            <span class="vehicle-name">${escapeHtml(v.name)}</span>
             <button
               type="button"
               class="fav-star-btn ${isStarred ? 'starred' : ''}"
@@ -482,94 +610,27 @@ function initApp() {
     renderDossier();
   }
 
-  function getActiveCalloutContent(v, area) {
-    const isEn = state.lang === 'en';
-    if (area === 'front') {
-      return {
-        pill: isEn
-          ? `Front Release · Difficulty ${v.frontRelease.difficulty}/5`
-          : `主驾机械解锁 · 难度 ${v.frontRelease.difficulty}/5`,
-        title: v.frontRelease.label,
-        coord: v.frontRelease.position,
-        steps: v.frontRelease.steps,
-        warning: v.frontRelease.blindFindability,
-      };
-    }
-    if (area === 'glass') {
-      const fTxt =
-        v.glassSpec.frontSide === 'laminated'
-          ? isEn
-            ? 'Laminated(Hard)'
-            : '双层夹胶(难破)'
-          : isEn
-            ? 'Tempered(Easy)'
-            : '单层钢化(易破)';
-      const rTxt =
-        v.glassSpec.rearSide === 'laminated'
-          ? isEn
-            ? 'Laminated(Hard)'
-            : '双层夹胶(难破)'
-          : isEn
-            ? 'Tempered(Easy)'
-            : '单层钢化(易破)';
-      return {
-        pill: isEn ? 'Glazing & Strike Target' : '破窗靶区与夹胶核验',
-        title: isEn
-          ? `Front: ${fTxt} · Rear: ${rTxt}`
-          : `前窗:${fTxt} · 后窗:${rTxt}`,
-        coord: CABIN_ZONES['rear-side-glass'].position,
-        steps: [v.glassSpec.bestStrikeTarget, v.glassSpec.toolTip],
-        warning: isEn
-          ? 'Never strike the laminated front windshield or window center! Tempered glass shatters at the 4 corners (3–5 cm from frame).'
-          : '切勿敲击前风挡或车窗正中心！钢化玻璃应力薄弱区在距离窗框边缘 3–5cm 的四个角落。',
-      };
-    }
-    if (area === 'trunk') {
-      return {
-        pill: isEn ? 'Trunk Escape Route' : '尾箱应急通道',
-        title: v.trunkRelease.location,
-        coord: v.trunkRelease.position,
-        steps: v.trunkRelease.steps,
-        warning: v.trunkRelease.canFoldRearSeat
-          ? isEn
-            ? 'Vital backup when Child Safety Locks block rear doors or guardrails pin side doors shut!'
-            : '当后门儿童安全锁开启或两侧车门被护栏挤死时，放倒后排爬尾箱是关键生路！'
-          : isEn
-            ? '⚠️ Rear seatbacks do not fold from inside the cabin — use the 4 doors or strike tempered glass!'
-            : '⚠️ 本车后排靠背不支持常规车内放倒，请优先走四门机械解锁或破窗！',
-      };
-    }
-    if (area === 'exterior') {
-      return {
-        pill: isEn
-          ? `Exterior Rescue · ${v.exteriorHandle.shortTag}`
-          : `车外救援 · ${v.exteriorHandle.shortTag}`,
-        title: v.exteriorHandle.label,
-        coord: v.exteriorHandle.position,
-        steps: v.exteriorHandle.outsideOpenSteps,
-        warning: v.exteriorHandle.frozenCrashBehavior,
-      };
-    }
-    return {
-      pill: isEn
-        ? `Rear Release · Blind Risk ${v.rearRelease.difficulty}/5`
-        : `后排断电解锁 · 盲摸难度 ${v.rearRelease.difficulty}/5`,
-      title: v.rearRelease.label,
-      coord: v.rearRelease.position,
-      steps: v.rearRelease.steps,
-      warning: v.rearRelease.warning,
-    };
+  function renderDifficultyDots(level) {
+    return '●'.repeat(level) + '○'.repeat(Math.max(0, 5 - level));
+  }
+
+  function getAreaCoord(v, area) {
+    if (area === 'front') return v.frontRelease.position;
+    if (area === 'glass') return CABIN_ZONES['rear-side-glass'].position;
+    if (area === 'trunk') return v.trunkRelease.position;
+    if (area === 'exterior') return v.exteriorHandle.position;
+    return v.rearRelease.position;
   }
 
   function renderHudCallout() {
     const str = t();
-    const v = localizeVehicle(state.selectedVehicle, state.lang);
-    const info = getActiveCalloutContent(v, state.activeArea);
+    const rawV = state.selectedVehicle;
+    const v = localizeVehicle(rawV, state.lang);
+    const flow = getActionFlowChips(rawV, state.activeArea, state.lang);
+    const [cx, cy, cz] = getAreaCoord(v, state.activeArea);
 
-    dom.telCategory.textContent = v.category;
     dom.telVehicleName.textContent = v.name;
-    const [cx, cy, cz] = info.coord;
-    dom.telCoord.textContent = `XYZ [${cx >= 0 ? '+' : ''}${cx.toFixed(2)}, +${cy.toFixed(2)}, ${cz >= 0 ? '+' : ''}${cz.toFixed(2)}]m`;
+    dom.telCoord.textContent = `[${cx >= 0 ? '+' : ''}${cx.toFixed(2)}, +${cy.toFixed(2)}, ${cz >= 0 ? '+' : ''}${cz.toFixed(2)}]m`;
 
     const glassBadge = getGlassBadgeMeta(v);
     dom.telBadges.innerHTML = `
@@ -577,25 +638,22 @@ function initApp() {
       <span class="micro-tag ${v.glassSpec.framelessDoors ? 'warn' : 'safe'}">
         ${escapeHtml(v.glassSpec.framelessDoors ? str.framelessYes : str.framelessNo)}
       </span>
-      <span class="micro-tag ${v.exteriorHandle.rescueRating === 'safe' ? 'safe' : 'warn'}">
-        ${escapeHtml(str.extPrefix + v.exteriorHandle.shortTag)}
-      </span>
     `;
 
-    dom.hotspotZonePill.textContent = info.pill;
-    dom.hotspotTitle.textContent = info.title;
-    dom.hotspotSteps.innerHTML = info.steps
-      .map((s) => `<li>${escapeHtml(s)}</li>`)
-      .join('');
-    dom.hotspotWarning.textContent = info.warning;
+    const areaTitle = str.pins[state.activeArea] || str.pins.rear;
+    const diffSuffix =
+      state.activeArea === 'rear'
+        ? ` · ${renderDifficultyDots(v.rearRelease.difficulty)}`
+        : state.activeArea === 'front'
+          ? ` · ${renderDifficultyDots(v.frontRelease.difficulty)}`
+          : '';
+    dom.hotspotZonePill.textContent = `${areaTitle}${diffSuffix}`;
+    dom.hotspotChips.innerHTML = renderFlowChipsHtml(flow.chips);
+    dom.hotspotWarning.textContent = flow.microHint;
 
     for (const btn of document.querySelectorAll('.cam-btn[data-area]')) {
       btn.classList.toggle('active', btn.dataset.area === state.activeArea);
     }
-  }
-
-  function renderDifficultyDots(level) {
-    return '●'.repeat(level) + '○'.repeat(Math.max(0, 5 - level));
   }
 
   function renderDossier() {
@@ -611,13 +669,14 @@ function initApp() {
     dom.dossierHeader.innerHTML = `
       <div class="dossier-title-row">
         <div>
-          <div class="dossier-brand">${escapeHtml(v.brand)} · ${escapeHtml(v.category)}</div>
+          <div class="dossier-brand">${escapeHtml(v.brand)}</div>
           <h2 class="dossier-car-name">${escapeHtml(v.name)}</h2>
         </div>
         <button
           type="button"
           class="dossier-fav-btn ${isStarred ? 'starred' : ''}"
           id="dossierFavBtn"
+          aria-label="Favorite"
         >
           ${escapeHtml(isStarred ? str.favStarred : str.favUnstarred)}
         </button>
@@ -626,6 +685,9 @@ function initApp() {
         <button type="button" class="png-card-btn" id="exportPngCardBtn">
           ${escapeHtml(str.pngCardBtn)}
         </button>
+        <button type="button" class="hud-ghost-btn compact" id="dossierShareBtn">
+          ${escapeHtml(str.shareBtn)}
+        </button>
       </div>
       <div class="difficulty-strip">
         <span>${escapeHtml(str.blindDiffLabel)}</span>
@@ -633,25 +695,29 @@ function initApp() {
           ${renderDifficultyDots(v.rearRelease.difficulty)} ${v.rearRelease.difficulty}/5
         </strong>
       </div>
-      <div class="gb-note-banner">📐 ${escapeHtml(v.gbStandardNote)}</div>
     `;
 
     document.getElementById('dossierFavBtn')?.addEventListener('click', () => {
       toggleFavorite(rawV.id);
     });
-
+    document.getElementById('dossierShareBtn')?.addEventListener('click', copyRescueCard);
     document.getElementById('exportPngCardBtn')?.addEventListener('click', () => {
       exportVehicleRescueCardPng(v, state.lang);
       showToast(
         isEn
-          ? `Saved 2x Retina Rescue Card PNG for ${v.name}!`
-          : `已导出【${v.name}】2x 高清车载应急逃生卡 PNG！`
+          ? `Saved 2x Retina Rescue Card PNG (${v.name})`
+          : `已导出【${v.name}】2x 高清逃生卡 PNG！`
       );
     });
 
     const fGlassCls = v.glassSpec.frontSide === 'laminated' ? 'laminated' : 'tempered';
     const rGlassCls = v.glassSpec.rearSide === 'laminated' ? 'laminated' : 'tempered';
     const roofCls = v.glassSpec.roof === 'laminated' ? 'laminated' : 'tempered';
+
+    const rearFlow = getActionFlowChips(rawV, 'rear', state.lang);
+    const frontFlow = getActionFlowChips(rawV, 'front', state.lang);
+    const trunkFlow = getActionFlowChips(rawV, 'trunk', state.lang);
+    const extFlow = getActionFlowChips(rawV, 'exterior', state.lang);
 
     dom.dossierBody.innerHTML = `
       <section class="dossier-section ${state.activeArea === 'rear' ? 'focused' : ''}" data-focus-area="rear">
@@ -661,27 +727,17 @@ function initApp() {
             ${escapeHtml(v.rearRelease.shortTag)}
           </span>
         </div>
-        <p class="sec-sub">${escapeHtml(v.rearRelease.label)}</p>
-        <ol class="sec-steps">
-          ${v.rearRelease.steps.map((s) => `<li>${escapeHtml(s)}</li>`).join('')}
-        </ol>
-        <div class="sec-alert ${v.rearRelease.hiddenCoverWarning ? 'danger' : 'warn'}">
-          ${escapeHtml(v.rearRelease.warning)}
-        </div>
+        <div class="action-chip-flow">${renderFlowChipsHtml(rearFlow.chips)}</div>
       </section>
 
       <section class="dossier-section ${state.activeArea === 'front' ? 'focused' : ''}" data-focus-area="front">
         <div class="sec-head">
           <h3>${escapeHtml(str.sections.front)}</h3>
           <span class="micro-tag ${v.frontRelease.difficulty <= 2 ? 'safe' : 'warn'}">
-            ${isEn ? 'Diff' : '难度'} ${v.frontRelease.difficulty}/5
+            ${escapeHtml(v.frontRelease.shortTag)}
           </span>
         </div>
-        <p class="sec-sub">${escapeHtml(v.frontRelease.label)}</p>
-        <ol class="sec-steps">
-          ${v.frontRelease.steps.map((s) => `<li>${escapeHtml(s)}</li>`).join('')}
-        </ol>
-        <div class="sec-alert warn">${escapeHtml(v.frontRelease.blindFindability)}</div>
+        <div class="action-chip-flow">${renderFlowChipsHtml(frontFlow.chips)}</div>
       </section>
 
       <section class="dossier-section ${state.activeArea === 'glass' ? 'focused' : ''}" data-focus-area="glass">
@@ -703,22 +759,9 @@ function initApp() {
             <strong>${escapeHtml(v.glassSpec.roof === 'laminated' ? str.sections.lamVal : str.sections.tempVal)}</strong>
           </div>
         </div>
-        <ol class="sec-steps">
-          <li>${escapeHtml(v.glassSpec.bestStrikeTarget)}</li>
-          <li>${escapeHtml(v.glassSpec.toolTip)}</li>
-        </ol>
-      </section>
-
-      <section class="dossier-section ${state.activeArea === 'exterior' ? 'focused' : ''}" data-focus-area="exterior">
-        <div class="sec-head">
-          <h3>${escapeHtml(str.sections.exterior)}</h3>
-          <span class="micro-tag warn">${escapeHtml(v.exteriorHandle.shortTag)}</span>
-        </div>
-        <p class="sec-sub">${escapeHtml(v.exteriorHandle.label)}</p>
-        <ol class="sec-steps">
-          ${v.exteriorHandle.outsideOpenSteps.map((s) => `<li>${escapeHtml(s)}</li>`).join('')}
-        </ol>
-        <div class="sec-alert warn">${escapeHtml(v.exteriorHandle.frozenCrashBehavior)}</div>
+        <button type="button" class="try-hammer-inline-btn" id="dossierHammerBtn">
+          ${escapeHtml(state.hammerMode ? str.sandbox.hammerActive : str.sandbox.tryHammerBtn)}
+        </button>
       </section>
 
       <section class="dossier-section ${state.activeArea === 'trunk' ? 'focused' : ''}" data-focus-area="trunk">
@@ -728,27 +771,41 @@ function initApp() {
             ${escapeHtml(v.trunkRelease.canFoldRearSeat ? str.sections.foldYes : str.sections.foldNo)}
           </span>
         </div>
-        <p class="sec-sub">${escapeHtml(v.trunkRelease.location)}</p>
-        <ol class="sec-steps">
-          ${v.trunkRelease.steps.map((s) => `<li>${escapeHtml(s)}</li>`).join('')}
-        </ol>
-        <div class="sec-alert danger">
-          <strong>${escapeHtml(str.sections.submersionTitle)}</strong><br/>
-          ${v.submersionGuide.map((s) => escapeHtml(s)).join('<br/>')}
-        </div>
+        <div class="action-chip-flow">${renderFlowChipsHtml(trunkFlow.chips)}</div>
       </section>
 
-      <div class="disclaimer-box">
-        <strong>${escapeHtml(str.sections.disclaimerTitle)}</strong><br/>
-        ${escapeHtml(str.sections.disclaimerBody)}
-      </div>
+      <section class="dossier-section ${state.activeArea === 'exterior' ? 'focused' : ''}" data-focus-area="exterior">
+        <div class="sec-head">
+          <h3>${escapeHtml(str.sections.exterior)}</h3>
+          <span class="micro-tag warn">${escapeHtml(v.exteriorHandle.shortTag)}</span>
+        </div>
+        <div class="action-chip-flow">${renderFlowChipsHtml(extFlow.chips)}</div>
+      </section>
+
+      <details class="more-notes">
+        <summary>${escapeHtml(str.sandbox.moreNotesSummary)}</summary>
+        <div class="more-notes-body">
+          <div><strong>📐 GB 48001—2026:</strong> ${escapeHtml(v.gbStandardNote)}</div>
+          <div><strong>② ${escapeHtml(v.rearRelease.label)}:</strong> ${escapeHtml(v.rearRelease.warning)}</div>
+          <div><strong>③ ${escapeHtml(str.sections.glass)}:</strong> ${escapeHtml(v.glassSpec.bestStrikeTarget)}</div>
+          <div><strong>${escapeHtml(str.sections.submersionTitle)}:</strong> ${escapeHtml(v.submersionGuide.join(' '))}</div>
+          <div><strong>${escapeHtml(str.sections.disclaimerTitle)}:</strong> ${escapeHtml(str.sections.disclaimerBody)}</div>
+        </div>
+      </details>
     `;
+
+    document.getElementById('dossierHammerBtn')?.addEventListener('click', (e) => {
+      e.stopPropagation();
+      setHammerMode(!state.hammerMode);
+      if (window.innerWidth <= 900) switchMobilePane('stage');
+    });
 
     for (const sec of dom.dossierBody.querySelectorAll('.dossier-section')) {
       sec.addEventListener('click', () => {
         stopAutoTour();
         const area = sec.dataset.focusArea;
-        selectArea(area, { moveCamera: true });
+        if (state.hammerMode && area !== 'glass') setHammerMode(false);
+        selectArea(area, { moveCamera: true, playAudio: true });
         if (window.innerWidth <= 900) {
           switchMobilePane('stage');
         }
@@ -763,10 +820,15 @@ function initApp() {
       closeBlindDrill();
     }
     state.selectedVehicle = found;
+    state.glassDamaged = false;
+    dom.resetGlassBtn.hidden = !state.hammerMode;
     if (!preserveArea) {
       state.activeArea = 'rear';
     }
     scene.setVehicle(found, { preserveCamera: false });
+    if (state.floodPercent > 0) {
+      scene.setFloodLevel(state.floodPercent);
+    }
     scene.focusArea(state.activeArea, { moveCamera: true, openDoor: true });
     renderFleetList();
     renderHudCallout();
@@ -774,11 +836,12 @@ function initApp() {
     syncUrlState();
   }
 
-  function selectArea(area, { moveCamera = true, skipSceneFocus = false } = {}) {
+  function selectArea(area, { moveCamera = true, skipSceneFocus = false, playAudio = false } = {}) {
     if (!VALID_ZONES.has(area)) return;
     state.activeArea = area;
     if (!skipSceneFocus) {
-      scene.focusArea(area, { moveCamera, openDoor: true });
+      const actionRes = scene.focusArea(area, { moveCamera, openDoor: true });
+      if (playAudio) handleDoorActionAudio(area, actionRes);
     }
     renderHudCallout();
     renderDossier();
@@ -812,6 +875,7 @@ function initApp() {
   // =========================================================================
   function startAutoTour() {
     if (state.drillOverlayOpen) closeBlindDrill();
+    if (state.hammerMode) setHammerMode(false);
     stopAutoTour();
 
     state.autoTourIdx = 0;
@@ -822,7 +886,7 @@ function initApp() {
     };
 
     stepTour();
-    state.autoTourTimer = setInterval(stepTour, 3400);
+    state.autoTourTimer = setInterval(stepTour, 3200);
     dom.autoTourBtn.classList.add('active');
     dom.autoTourBtn.textContent = t().autoTourActive;
   }
@@ -840,8 +904,9 @@ function initApp() {
     const hideHud = drillActive || state.drillOverlayOpen;
     dom.hotspotCard.style.display = hideHud ? 'none' : '';
     dom.stageTelemetry.style.display = drillActive ? 'none' : '';
-    dom.stagePinsLayer.style.display = drillActive ? 'none' : '';
-    dom.leaderSvg.style.display = hideHud ? 'none' : '';
+    dom.sandboxBar.style.display = drillActive ? 'none' : '';
+    dom.stagePinsLayer.style.display = drillActive || state.hammerMode ? 'none' : '';
+    dom.leaderSvg.style.display = hideHud || state.hammerMode ? 'none' : '';
 
     if (drillActive) return;
 
@@ -857,11 +922,11 @@ function initApp() {
       btn.classList.toggle('active', area === activeArea);
     }
 
-    if (!hideHud && activeAnchor && activeAnchor.visible && window.innerWidth > 900) {
+    if (!hideHud && !state.hammerMode && activeAnchor && activeAnchor.visible && window.innerWidth > 900) {
       const stageRect = dom.stagePane.getBoundingClientRect();
       const cardRect = dom.hotspotCard.getBoundingClientRect();
       const startX = cardRect.left - stageRect.left;
-      const startY = cardRect.top - stageRect.top + 24;
+      const startY = cardRect.top - stageRect.top + 22;
 
       dom.leaderLine.setAttribute('x1', startX.toFixed(1));
       dom.leaderLine.setAttribute('y1', startY.toFixed(1));
@@ -878,64 +943,20 @@ function initApp() {
   // ⏱️ 15-Second Power-Loss Emergency Blind Drill
   // =========================================================================
   const DRILL_POOL = [
-    {
-      id: 'tesla-model-y',
-      area: 'rear',
-      zh: '夜间网约专车追尾断电起火',
-      en: 'Nighttime rear-end crash cuts all 12V cabin power',
-    },
-    {
-      id: 'rivian-r1s-r1t',
-      area: 'rear',
-      zh: '野外涉水短路全车断电',
-      en: 'Flash-flood short circuit kills electronic door buttons',
-    },
-    {
-      id: 'byd-yuan-plus',
-      area: 'rear',
-      zh: '暴雨积水路段网约车全车断电',
-      en: 'Ride-hail EV loses power in rising floodwater',
-    },
-    {
-      id: 'xiaomi-su7',
-      area: 'front',
-      zh: '高速碰撞后低压电控圆键失灵',
-      en: 'Post-crash 12V blackout disables armrest micro-switches',
-    },
-    {
-      id: 'ford-mustang-mach-e',
-      area: 'front',
-      zh: '全车 12V 断电 E-Latch 电子锁停摆',
-      en: '12V blackout disables E-Latch electronic release',
-    },
-    {
-      id: 'zeekr-007',
-      area: 'rear',
-      zh: '地下车库涉水短路后排被困',
-      en: 'Submerged garage blackout traps rear passenger',
-    },
-    {
-      id: 'xpeng-mona-m03',
-      area: 'rear',
-      zh: '夜间追尾全车黑屏车门落锁',
-      en: 'Total cabin blackout with doors locked',
-    },
-    {
-      id: 'li-l6',
-      area: 'rear',
-      zh: '碰撞断电且四门双层夹胶无法砸窗',
-      en: '12V power out + 4-door laminated glass resists hammers',
-    },
-    {
-      id: 'denza-d9',
-      area: 'rear',
-      zh: '商务 MPV 追尾断电电动侧滑门停摆',
-      en: 'Executive MPV power sliding door loses motor power',
-    },
+    { id: 'tesla-model-y', area: 'rear', zh: '夜间追尾全车断电', en: '12V blackout after crash' },
+    { id: 'rivian-r1s-r1t', area: 'rear', zh: '涉水短路电控失效', en: 'Flood short kills buttons' },
+    { id: 'byd-yuan-plus', area: 'rear', zh: '网约车断电浓烟', en: 'Ride-hail cabin blackout' },
+    { id: 'xiaomi-su7', area: 'front', zh: '碰撞后圆键失灵', en: 'E-button dead after impact' },
+    { id: 'ford-mustang-mach-e', area: 'front', zh: '12V 断电电子锁停摆', en: 'E-Latch loses 12V power' },
+    { id: 'zeekr-007', area: 'rear', zh: '地库涉水后排被困', en: 'Rear passenger trapped' },
+    { id: 'xpeng-mona-m03', area: 'rear', zh: '全车黑屏车门落锁', en: 'Cabin dark & doors locked' },
+    { id: 'li-l6', area: 'rear', zh: '断电且四门夹胶窗', en: 'Power out + laminated glass' },
+    { id: 'denza-d9', area: 'rear', zh: 'MPV 电动滑门断电', en: 'MPV sliding door dead' },
   ];
 
   function startRandomBlindDrill() {
     stopAutoTour();
+    if (state.hammerMode) setHammerMode(false);
     if (window.innerWidth <= 900) {
       switchMobilePane('stage');
     }
@@ -956,11 +977,11 @@ function initApp() {
     dom.drillResultCard.hidden = true;
 
     if (state.lang === 'en') {
-      const seatLabel = chosen.area === 'front' ? 'Driver Seat' : 'Rear Seat';
-      dom.drillPromptText.textContent = `${chosen.en}! You are in the [${locCar.name} · ${seatLabel}]. Click the exact 3D mechanical release zone within 15 seconds (drag to orbit)!`;
+      const seat = chosen.area === 'front' ? 'Driver' : 'Rear';
+      dom.drillPromptText.textContent = `${chosen.en}! [${locCar.name} · ${seat}] — Click the 3D mechanical release!`;
     } else {
-      const seatLabel = chosen.area === 'front' ? '主驾位' : '后排座位';
-      dom.drillPromptText.textContent = `${chosen.zh}！你正坐在【${locCar.name} · ${seatLabel}】，请在 15 秒内直接在 3D 座舱门板上点击正确的机械应急解锁位置（可拖拽旋转视角）！`;
+      const seat = chosen.area === 'front' ? '主驾' : '后排';
+      dom.drillPromptText.textContent = `${chosen.zh}！【${locCar.name} · ${seat}】请直接点击 3D 门板正确的机械解锁点！`;
     }
 
     renderFleetList();
@@ -997,66 +1018,51 @@ function initApp() {
     const isEn = state.lang === 'en';
     const elapsed = Math.min(15, (performance.now() - state.drillStartTime) / 1000);
     const car = localizeVehicle(state.selectedVehicle, state.lang);
-    const releaseObj = state.activeArea === 'front' ? car.frontRelease : car.rearRelease;
+    const flow = getActionFlowChips(state.selectedVehicle, state.activeArea, state.lang);
 
     if (attempt.timedOut) {
+      playLaminatedThudSfx();
       scene.endBlindDrill({ revealArea: state.activeArea });
-      dom.drillGradeBadge.textContent = isEn
-        ? '⏱️ TIMEOUT · Golden 15s Expired'
-        : '⏱️ 超时被困 · 超过黄金 15s';
+      dom.drillGradeBadge.textContent = isEn ? '⏱️ TIMEOUT' : '⏱️ 超时被困';
       dom.drillGradeBadge.className = 'drill-grade-badge fail';
-      dom.drillMetricsText.textContent = isEn
-        ? '15.0s elapsed · Release not located'
-        : '耗时 15.0s · 未能定位机械开关';
+      dom.drillMetricsText.textContent = '15.0s';
       dom.drillResultTitle.textContent = isEn
-        ? `Time up! True release revealed on ${car.name}`
-        : `遗憾超时！【${car.name}】正确位置已高亮弹开`;
-      dom.drillResultDesc.textContent = `${releaseObj.label} — ${releaseObj.steps[0]}`;
+        ? `True release revealed: ${car.name}`
+        : `【${car.name}】正确机关已弹开`;
     } else if (attempt.isElectricTrap) {
-      dom.drillGradeBadge.textContent = isEn
-        ? '⚡ TRAP · Dead Electronic Button!'
-        : '⚡ 致命误区 · 狂按断电电子键';
+      playLaminatedThudSfx();
+      dom.drillGradeBadge.textContent = isEn ? '⚡ DEAD E-BUTTON!' : '⚡ 误按失效电控键!';
       dom.drillGradeBadge.className = 'drill-grade-badge fail';
-      dom.drillMetricsText.textContent = isEn
-        ? `${elapsed.toFixed(1)}s · Offset ${attempt.distanceMeters}m`
-        : `反应 ${elapsed.toFixed(1)}s · 偏离机械机构 ${attempt.distanceMeters}m`;
+      dom.drillMetricsText.textContent = `${elapsed.toFixed(1)}s · Δ${attempt.distanceMeters}m`;
       dom.drillResultTitle.textContent = isEn
-        ? 'You clicked the dead electronic e-latch switch!'
-        : '你点击了已断电失效的电控微动按键！';
-      dom.drillResultDesc.textContent = isEn
-        ? `Cyan 3D vector points to the real mechanical release: "${releaseObj.label}".`
-        : `3D 青色纠偏线已指向真正生路：「${releaseObj.label}」。`;
+        ? 'Electronic button has 0 power!'
+        : '电控微动键已断电失效！看青色纠偏线';
     } else if (attempt.passed) {
+      playLatchClickSfx();
       const sRank = elapsed <= 6.0 && attempt.distanceMeters <= 0.14;
       dom.drillGradeBadge.textContent = sRank
         ? isEn
-          ? '🏆 GRADE S · Instant Egress'
-          : '🏆 S 级 · 黄金秒开'
+          ? '🏆 GRADE S'
+          : '🏆 S 级秒开'
         : isEn
-          ? '✅ GRADE A · Unlatched!'
-          : '✅ A 级 · 成功机械脱困';
+          ? '✅ UNLATCHED'
+          : '✅ 成功解锁';
       dom.drillGradeBadge.className = 'drill-grade-badge pass';
-      dom.drillMetricsText.textContent = isEn
-        ? `Time ${elapsed.toFixed(1)}s · 3D Error ${attempt.distanceMeters}m`
-        : `反应耗时 ${elapsed.toFixed(1)}s · 空间误差 ${attempt.distanceMeters}m`;
+      dom.drillMetricsText.textContent = `${elapsed.toFixed(1)}s · Δ${attempt.distanceMeters}m`;
       dom.drillResultTitle.textContent = isEn
-        ? `Door unlatched mechanically! (${car.name})`
-        : `漂亮！3D 车门已机械弹开（${car.name}）`;
-      dom.drillResultDesc.textContent = `${releaseObj.label}. ${releaseObj.steps[0]}`;
+        ? `Door unlatched! (${car.name})`
+        : `车门机械弹开！（${car.name}）`;
     } else {
-      dom.drillGradeBadge.textContent = isEn
-        ? '❌ MISSED · Off Target'
-        : '❌ 摸索偏离 · 未触达解锁点';
+      playTemperedCenterPingSfx();
+      dom.drillGradeBadge.textContent = isEn ? '❌ OFF TARGET' : '❌ 偏离目标';
       dom.drillGradeBadge.className = 'drill-grade-badge fail';
-      dom.drillMetricsText.textContent = isEn
-        ? `Time ${elapsed.toFixed(1)}s · 3D Error ${attempt.distanceMeters}m`
-        : `耗时 ${elapsed.toFixed(1)}s · 距离正确机关偏差 ${attempt.distanceMeters}m`;
+      dom.drillMetricsText.textContent = `${elapsed.toFixed(1)}s · Δ${attempt.distanceMeters}m`;
       dom.drillResultTitle.textContent = isEn
-        ? `Missed! Cyan 3D vector shows ${car.name}'s true release`
-        : `差一点！3D 纠偏线已标出【${car.name}】真实机关`;
-      dom.drillResultDesc.textContent = `${releaseObj.label} — ${releaseObj.steps.join(' ')}`;
+        ? 'Follow cyan 3D vector to true latch'
+        : '3D 青色纠偏线已指向真实机关';
     }
 
+    dom.drillResultDesc.textContent = flow.chips.join(' ➔ ');
     dom.drillResultCard.hidden = false;
   }
 
@@ -1145,14 +1151,12 @@ function initApp() {
       `### Vehicle Submission via PoMen Contributor Wizard`,
       `- **Model**: ${entry.name} (${entry.brand})`,
       `- **Front Release**: \`${entry.frontRelease.zoneId}\``,
-      `- **Rear Release**: \`${entry.rearRelease.zoneId}\` (Hidden Cover: \`${entry.rearRelease.hiddenCoverWarning}\`)`,
+      `- **Rear Release**: \`${entry.rearRelease.zoneId}\``,
       `- **Side Glass**: Front \`${entry.glassSpec.frontSide}\` / Rear \`${entry.glassSpec.rearSide}\``,
       ``,
       '```json',
       jsonText,
       '```',
-      ``,
-      `Source verified against: Owner's Manual / Physical Vehicle Inspection`,
     ].join('\n');
 
     const issueUrl = new URL('https://github.com/aicuc/ev-escape-atlas/issues/new');
@@ -1162,42 +1166,41 @@ function initApp() {
     dom.submitContribIssueLink.href = issueUrl.toString();
   }
 
-  // Copy Shareable Text Rescue Card
   async function copyRescueCard() {
     syncUrlState();
     const v = localizeVehicle(state.selectedVehicle, state.lang);
     const isEn = state.lang === 'en';
     const shareText = isEn
-      ? [
-          `🚨 [PoMen 3D EV Emergency Escape Summary]`,
-          `🚘 Vehicle: ${v.name} (${v.category})`,
-          `① Front Release: ${v.frontRelease.label}`,
-          `② Rear Release: ${v.rearRelease.label} (Blind Risk ${v.rearRelease.difficulty}/5)`,
-          `③ Side Glass: Front ${v.glassSpec.frontSide.toUpperCase()} / Rear ${v.glassSpec.rearSide.toUpperCase()}`,
-          `🔗 Interactive 3D Cabin: ${window.location.href}`,
-        ].join('\n')
-      : [
-          `🚨【破门 PoMen · 新能源车断电逃生速查卡】`,
-          `🚘 车型：${v.name}（${v.category}）`,
-          `① 主驾断电解锁：${v.frontRelease.label}（${v.frontRelease.shortTag}）`,
-          `② 后排断电解锁：${v.rearRelease.label}（难度 ${v.rearRelease.difficulty}/5）`,
-          `③ 侧窗破拆核验：前窗${v.glassSpec.frontSide === 'laminated' ? '双层夹胶[难砸!]' : '单层钢化[四角易破]'} / 后窗${v.glassSpec.rearSide === 'laminated' ? '双层夹胶[难砸!]' : '单层钢化[四角易破]'}`,
-          `🔗 3D 交互透视图直达：${window.location.href}`,
-        ].join('\n');
+      ? `🚨 [PoMen 3D EV Escape] ${v.name} | Front: ${v.frontRelease.shortTag} | Rear: ${v.rearRelease.shortTag} | ${window.location.href}`
+      : `🚨【破门 PoMen 速查】${v.name}｜主驾:${v.frontRelease.shortTag}｜后排:${v.rearRelease.shortTag}｜${window.location.href}`;
 
     try {
       await navigator.clipboard.writeText(shareText);
-      showToast(
-        isEn
-          ? `Copied ${v.name} rescue card & deep link!`
-          : `已复制【${v.name}】3D 应急救援速查卡与直达链接！`
-      );
+      showToast(isEn ? `Copied ${v.name} link!` : `已复制【${v.name}】速查链接！`);
     } catch {
-      showToast(`URL: ${window.location.href}`);
+      showToast(window.location.href);
     }
   }
 
   // Bind UI Controls
+  dom.wideCabinBtn.addEventListener('click', toggleWideCabin);
+  dom.hammerModeBtn.addEventListener('click', () => setHammerMode(!state.hammerMode));
+
+  dom.resetGlassBtn.addEventListener('click', () => {
+    scene.resetGlass();
+    state.glassDamaged = false;
+    dom.resetGlassBtn.hidden = !state.hammerMode;
+  });
+
+  dom.floodRangeInput.addEventListener('input', (e) => {
+    applyFloodSimulation(Number(e.target.value));
+  });
+
+  dom.resetFloodBtn.addEventListener('click', () => {
+    applyFloodSimulation(0);
+    scene.focusArea(state.activeArea, { moveCamera: false, openDoor: true });
+  });
+
   dom.searchInput.addEventListener('input', (e) => {
     state.query = e.target.value;
     renderFleetList();
@@ -1218,8 +1221,10 @@ function initApp() {
       if (state.drillOverlayOpen) closeBlindDrill();
       const area = btn.dataset.area;
       const preset = btn.dataset.preset;
+      if (state.hammerMode && area !== 'glass') setHammerMode(false);
       state.activeArea = area;
-      scene.focusArea(area, { moveCamera: false, openDoor: true });
+      const actionRes = scene.focusArea(area, { moveCamera: false, openDoor: true });
+      handleDoorActionAudio(area, actionRes);
       scene.setCameraPreset(preset);
       renderHudCallout();
       renderDossier();
@@ -1238,8 +1243,9 @@ function initApp() {
   dom.replayDoorAnimBtn.addEventListener('click', () => {
     scene.focusArea('none', { moveCamera: false, openDoor: false });
     setTimeout(() => {
-      scene.focusArea(state.activeArea, { moveCamera: false, openDoor: true });
-    }, 220);
+      const actionRes = scene.focusArea(state.activeArea, { moveCamera: false, openDoor: true });
+      handleDoorActionAudio(state.activeArea, actionRes);
+    }, 180);
   });
 
   dom.drillToggleBtn.addEventListener('click', () => {
@@ -1259,7 +1265,6 @@ function initApp() {
     }
   });
 
-  dom.shareRescueBtn.addEventListener('click', copyRescueCard);
   dom.langToggleBtn.addEventListener('click', toggleLanguage);
 
   // Contributor Modal Events
@@ -1296,13 +1301,9 @@ function initApp() {
   dom.copyContribJsonBtn.addEventListener('click', async () => {
     try {
       await navigator.clipboard.writeText(dom.contribJsonPreview.textContent);
-      showToast(
-        state.lang === 'en'
-          ? 'Copied JSON snippet! Paste into src/data/vehicles.js.'
-          : '已复制标准 JSON 片段！可直接粘贴至 src/data/vehicles.js 提交 PR。'
-      );
+      showToast(state.lang === 'en' ? 'Copied JSON!' : '已复制 JSON！');
     } catch {
-      showToast('Copy ready in preview box.');
+      showToast('JSON Ready');
     }
   });
 
@@ -1319,6 +1320,8 @@ function initApp() {
         dom.contribModalBackdrop.hidden = true;
       } else if (state.drillOverlayOpen) {
         closeBlindDrill();
+      } else if (state.hammerMode) {
+        setHammerMode(false);
       } else if (state.autoTourTimer) {
         stopAutoTour();
       } else if (dom.searchInput.value) {
@@ -1335,6 +1338,9 @@ function initApp() {
   renderScenarioPills();
   renderFleetList();
   scene.setVehicle(state.selectedVehicle, { preserveCamera: false });
+  if (state.floodPercent > 0) {
+    applyFloodSimulation(state.floodPercent);
+  }
   scene.focusArea(state.activeArea, { moveCamera: true, openDoor: true });
   renderHudCallout();
   renderDossier();

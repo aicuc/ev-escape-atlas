@@ -5,7 +5,8 @@ import test from 'node:test';
 import { fileURLToPath } from 'node:url';
 
 import * as sdk from '../src/lib/index.js';
-import { UI_STRINGS, localizeVehicle } from '../src/ui/i18n.js';
+import * as T from '../src/vendor/three.module.js';
+import { UI_STRINGS, getActionFlowChips, localizeVehicle } from '../src/ui/i18n.js';
 
 const ROOT_DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -220,5 +221,57 @@ test('Bilingual EN/ZH i18n localizes all 36 EVs and UI dictionaries cleanly', ()
     assert.ok(enV.frontRelease.steps.length >= 1);
     assert.ok(enV.rearRelease.steps.length >= 1);
     assert.ok(enV.submersionGuide.length === 3);
+
+    for (const area of ['front', 'rear', 'glass', 'trunk', 'exterior']) {
+      const zhFlow = getActionFlowChips(rawV, area, 'zh');
+      const enFlow = getActionFlowChips(rawV, area, 'en');
+      assert.equal(zhFlow.chips.length, 3);
+      assert.equal(enFlow.chips.length, 3);
+    }
   }
+});
+
+test('v1.2.0 3D Glass Hammer Sandbox & Flood Water-Pressure physics behave accurately', () => {
+  const cabin = sdk.createEvCabinModel();
+
+  // 1. Laminated rear window (Tesla Model Y) bounces hammer even at corner
+  const modelY = sdk.getVehicle('tesla-model-y');
+  cabin.applyVehicle(modelY);
+  const rearWin = cabin.interactiveTargets.get('rear-side-glass');
+  const cornerHitPt = new T.Vector3(0.84, 1.29, -0.88);
+
+  const lamRes = cabin.strikeGlassPane(rearWin, cornerHitPt);
+  assert.equal(lamRes.outcome, 'laminated-bounce');
+  assert.equal(rearWin.visible, true);
+
+  // 2. Tempered rear window (BYD Han EV): center bounces, corner shatters!
+  const hanEv = sdk.getVehicle('byd-han-ev');
+  cabin.applyVehicle(hanEv);
+
+  const centerPt = new T.Vector3(0.84, 1.13, -0.52);
+  const centerRes = cabin.strikeGlassPane(rearWin, centerPt);
+  assert.equal(centerRes.outcome, 'tempered-center-bounce');
+  assert.equal(rearWin.visible, true);
+
+  const shatterRes = cabin.strikeGlassPane(rearWin, cornerHitPt);
+  assert.equal(shatterRes.outcome, 'tempered-shatter');
+  assert.equal(rearWin.visible, false);
+
+  cabin.updateAnimation(0.2);
+  cabin.resetGlassState();
+  assert.equal(rearWin.visible, true);
+
+  // 3. Flood water-pressure physics: golden -> locked -> equalized
+  const golden = cabin.setFloodLevel(15);
+  assert.equal(golden.phase, 'golden');
+  assert.equal(cabin.triggerEscapeAction('front').blockedByWater, false);
+
+  const locked = cabin.setFloodLevel(60);
+  assert.equal(locked.phase, 'locked');
+  assert.ok(locked.doorPressureKg >= 300);
+  assert.equal(cabin.triggerEscapeAction('front').blockedByWater, true);
+
+  const equalized = cabin.setFloodLevel(95);
+  assert.equal(equalized.phase, 'equalized');
+  assert.equal(cabin.triggerEscapeAction('front').blockedByWater, false);
 });
