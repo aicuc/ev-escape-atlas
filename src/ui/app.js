@@ -10,7 +10,12 @@ import {
   vehicles,
 } from '../data/index.js';
 import { EscapeAtlasScene } from '../scene/escape-scene.js';
-import { UI_STRINGS, getActionFlowChips, localizeVehicle } from './i18n.js';
+import {
+  getActionFlowChips,
+  getUiStrings,
+  localizeVehicle,
+  SUPPORTED_LANGS,
+} from './i18n.js';
 import { exportVehicleRescueCardPng } from './rescue-card-png.js';
 import {
   playLaminatedThudSfx,
@@ -24,7 +29,8 @@ const FAV_STORAGE_KEY = 'pomen_ev_escape_favorites_v1';
 const LANG_STORAGE_KEY = 'pomen_ev_escape_lang_v1';
 const VALID_MODES = new Set(['tactical', 'xray', 'blueprint']);
 const VALID_ZONES = new Set(['front', 'rear', 'glass', 'trunk', 'exterior']);
-const VALID_LANGS = new Set(['zh', 'en']);
+const VALID_LANGS = new Set(SUPPORTED_LANGS);
+const HTML_LANG = { zh: 'zh-CN', en: 'en', de: 'de' };
 const TOUR_SEQUENCE = ['rear', 'front', 'glass', 'trunk', 'exterior'];
 
 function escapeHtml(str) {
@@ -219,7 +225,7 @@ function initApp() {
   };
 
   function t() {
-    return UI_STRINGS[state.lang] || UI_STRINGS.zh;
+    return getUiStrings(state.lang);
   }
 
   // Create Floating 2D Stage Pin Elements
@@ -352,10 +358,10 @@ function initApp() {
     url.searchParams.set('car', state.selectedVehicle.id);
     url.searchParams.set('zone', state.activeArea);
     url.searchParams.set('mode', state.visualMode);
-    if (state.lang === 'en') {
-      url.searchParams.set('lang', 'en');
-    } else {
+    if (state.lang === 'zh') {
       url.searchParams.delete('lang');
+    } else {
+      url.searchParams.set('lang', state.lang);
     }
     window.history.replaceState(null, '', url);
   }
@@ -389,7 +395,7 @@ function initApp() {
 
   function syncStaticI18nLabels() {
     const str = t();
-    document.documentElement.lang = state.lang === 'en' ? 'en' : 'zh-CN';
+    document.documentElement.lang = HTML_LANG[state.lang] || state.lang;
 
     dom.wideCabinBtn.textContent = state.wideCabin ? str.sandbox.wideActive : str.sandbox.wideIdle;
     dom.hammerModeBtn.textContent = state.hammerMode
@@ -658,7 +664,7 @@ function initApp() {
 
   function renderDossier() {
     const str = t();
-    const isEn = state.lang === 'en';
+    const isEn = state.lang !== 'zh';
     const rawV = state.selectedVehicle;
     const v = localizeVehicle(rawV, state.lang);
     const isStarred = state.favorites.has(rawV.id);
@@ -859,7 +865,8 @@ function initApp() {
   }
 
   function toggleLanguage() {
-    state.lang = state.lang === 'zh' ? 'en' : 'zh';
+    const next = SUPPORTED_LANGS.indexOf(state.lang) + 1;
+    state.lang = SUPPORTED_LANGS[next % SUPPORTED_LANGS.length];
     saveLang(state.lang);
     syncStaticI18nLabels();
     renderScenarioPills();
@@ -976,7 +983,7 @@ function initApp() {
     dom.drillHudOverlay.hidden = false;
     dom.drillResultCard.hidden = true;
 
-    if (state.lang === 'en') {
+    if (state.lang !== 'zh') {
       const seat = chosen.area === 'front' ? 'Driver' : 'Rear';
       dom.drillPromptText.textContent = `${chosen.en}! [${locCar.name} · ${seat}] — Click the 3D mechanical release!`;
     } else {
@@ -1015,7 +1022,7 @@ function initApp() {
       state.drillTimerId = null;
     }
 
-    const isEn = state.lang === 'en';
+    const isEn = state.lang !== 'zh';
     const elapsed = Math.min(15, (performance.now() - state.drillStartTime) / 1000);
     const car = localizeVehicle(state.selectedVehicle, state.lang);
     const flow = getActionFlowChips(state.selectedVehicle, state.activeArea, state.lang);
@@ -1169,7 +1176,7 @@ function initApp() {
   async function copyRescueCard() {
     syncUrlState();
     const v = localizeVehicle(state.selectedVehicle, state.lang);
-    const isEn = state.lang === 'en';
+    const isEn = state.lang !== 'zh';
     const shareText = isEn
       ? `🚨 [PoMen 3D EV Escape] ${v.name} | Front: ${v.frontRelease.shortTag} | Rear: ${v.rearRelease.shortTag} | ${window.location.href}`
       : `🚨【破门 PoMen 速查】${v.name}｜主驾:${v.frontRelease.shortTag}｜后排:${v.rearRelease.shortTag}｜${window.location.href}`;
@@ -1301,7 +1308,7 @@ function initApp() {
   dom.copyContribJsonBtn.addEventListener('click', async () => {
     try {
       await navigator.clipboard.writeText(dom.contribJsonPreview.textContent);
-      showToast(state.lang === 'en' ? 'Copied JSON!' : '已复制 JSON！');
+      showToast(state.lang !== 'zh' ? 'Copied JSON!' : '已复制 JSON！');
     } catch {
       showToast('JSON Ready');
     }
