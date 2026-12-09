@@ -43,6 +43,8 @@ const EN_VEHICLE_NAMES = {
   'leapmotor-c11': ['Leapmotor', 'Leapmotor C11'],
   'leapmotor-c10': ['Leapmotor', 'Leapmotor C10'],
   'vw-id3-id4': ['Volkswagen', 'VW ID.3 / ID.4'],
+  'vw-id7': ['Volkswagen', 'VW ID.7'],
+  'toyota-bz4x': ['Toyota', 'Toyota bZ4X'],
   'bmw-i3': ['BMW', 'BMW i3 / iX3'],
   'avatr-12': ['AVATR', 'AVATR 12'],
   'denza-d9': ['DENZA', 'DENZA D9 MPV'],
