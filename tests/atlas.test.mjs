@@ -26,8 +26,8 @@ function assertValidCoord(coord, label) {
   assert.ok(z >= -2.35 && z <= 2.35, `${label} Z=${z} out of EV cabin length bounds`);
 }
 
-test('Dataset contains 36 global & domestic EV models with complete schemas', () => {
-  assert.equal(sdk.vehicles.length, 36, `Expected 36 vehicles, got ${sdk.vehicles.length}`);
+test('Dataset contains 38 global & domestic EV models with complete schemas', () => {
+  assert.equal(sdk.vehicles.length, 38, `Expected 38 vehicles, got ${sdk.vehicles.length}`);
 
   for (const globalId of [
     'rivian-r1s-r1t',
@@ -209,7 +209,7 @@ test('Public Library SDK & TypeScript declarations expose Web Component and Scen
   assert.ok(fs.existsSync(dtsPath), 'TypeScript declaration file src/lib/index.d.ts must exist');
 });
 
-test('Bilingual EN/ZH i18n localizes all 36 EVs and UI dictionaries cleanly', () => {
+test('Bilingual EN/ZH i18n localizes all 38 EVs and UI dictionaries cleanly', () => {
   assert.deepEqual(Object.keys(UI_STRINGS.zh), Object.keys(UI_STRINGS.en));
 
   for (const rawV of sdk.vehicles) {
