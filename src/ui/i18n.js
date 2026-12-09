@@ -40,6 +40,8 @@ const EN_VEHICLE_NAMES = {
   'hyundai-ioniq-5': ['Hyundai', 'Hyundai IONIQ 5'],
   'kia-ev6': ['Kia', 'Kia EV6'],
   'ford-mustang-mach-e': ['Ford', 'Ford Mustang Mach-E'],
+  'vw-id7': ['Volkswagen', 'VW ID.7'],
+  'toyota-bz4x': ['Toyota', 'Toyota bZ4X'],
 };
 
 const EN_CATEGORY_MAP = {
