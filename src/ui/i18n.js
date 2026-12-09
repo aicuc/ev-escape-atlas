@@ -1,7 +1,17 @@
 /**
- * PoMen (破门) — Bilingual (简体中文 / English) HUD & Vehicle Localization Engine
- * Supports ?lang=en | ?lang=zh URL params + localStorage persistence.
+ * PoMen (破门) — HUD & Vehicle Localization Engine
+ *
+ * Chinese (zh) and English (en) are hand-written; German (de) lives in
+ * `./locales/de.js`. Any other locale registered later is layered over `en`, so
+ * a missing key falls back to English and never to Chinese and never to a bare
+ * key name — an emergency UI has to stay readable under stress.
+ *
+ * Supports ?lang=<locale> URL params + localStorage persistence.
  */
+
+import { de } from './locales/de.js';
+import { ja } from './locales/ja.js';
+import { ko } from './locales/ko.js';
 
 const EN_VEHICLE_NAMES = {
   'tesla-model-y': ['Tesla', 'Tesla Model Y'],
@@ -40,8 +50,6 @@ const EN_VEHICLE_NAMES = {
   'hyundai-ioniq-5': ['Hyundai', 'Hyundai IONIQ 5'],
   'kia-ev6': ['Kia', 'Kia EV6'],
   'ford-mustang-mach-e': ['Ford', 'Ford Mustang Mach-E'],
-  'vw-id7': ['Volkswagen', 'VW ID.7'],
-  'toyota-bz4x': ['Toyota', 'Toyota bZ4X'],
 };
 
 const EN_CATEGORY_MAP = {
@@ -393,10 +401,64 @@ export const UI_STRINGS = {
       submitIssue: '📝 Open Pre-filled GitHub Issue',
     },
   },
+  de,
 };
 
+/**
+ * Locales that exist as stubs but are not offered in the language switch yet:
+ * they wait for a native speaker to review the safety copy (see the files).
+ */
+export const PENDING_UI_LOCALES = { ja, ko };
+
+/** Locales the language switch cycles through, in switch order. */
+export const SUPPORTED_LANGS = Object.keys(UI_STRINGS);
+
+const resolvedStrings = new Map();
+
+function mergeStrings(base, overrides) {
+  const merged = { ...base };
+  for (const [key, value] of Object.entries(overrides || {})) {
+    const fallback = merged[key];
+    merged[key] =
+      value &&
+      typeof value === 'object' &&
+      !Array.isArray(value) &&
+      fallback &&
+      typeof fallback === 'object' &&
+      !Array.isArray(fallback)
+        ? mergeStrings(fallback, value)
+        : value;
+  }
+  return merged;
+}
+
+/**
+ * English strings with `overrides` layered on top, used both by
+ * `getUiStrings()` and by the i18n tests to prove the fallback path.
+ */
+export function mergeUiStrings(overrides) {
+  return mergeStrings(UI_STRINGS.en, overrides);
+}
+
+/**
+ * Strings for `lang`, with each missing key taken from `en`.
+ *
+ * `zh` is returned as-is because Chinese is the source locale, not a translation
+ * on top of English. Everything else — including unknown or stub languages — is
+ * `en` plus that locale's overrides, so the UI never renders a raw key name and
+ * never shows Chinese to a driver who picked another language.
+ */
+export function getUiStrings(lang) {
+  if (lang === 'zh') return UI_STRINGS.zh;
+  const cached = resolvedStrings.get(lang);
+  if (cached) return cached;
+  const merged = mergeUiStrings(UI_STRINGS[lang]);
+  resolvedStrings.set(lang, merged);
+  return merged;
+}
+
 export function localizeVehicle(vehicle, lang = 'zh') {
-  if (lang !== 'en') return vehicle;
+  if (lang === 'zh') return vehicle;
 
   const [enBrand, enName] = EN_VEHICLE_NAMES[vehicle.id] || [vehicle.brand, vehicle.name];
   const enCat = EN_CATEGORY_MAP[vehicle.category] || vehicle.category;
@@ -526,7 +588,7 @@ const MECH_CHIPS_EN = {
 };
 
 export function getActionFlowChips(rawVehicle, area = 'rear', lang = 'zh') {
-  const isEn = lang === 'en';
+  const isEn = lang !== 'zh';
 
   if (area === 'front') {
     const mType = rawVehicle.frontRelease.mechanismType;
