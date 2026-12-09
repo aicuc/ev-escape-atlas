@@ -2,6 +2,13 @@
 
 All notable changes to **PoMen (破门) — 3D EV Emergency Escape Atlas** will be documented in this file.
 
+## [Unreleased]
+
+### Added
+- **🚗 Volkswagen ID.7 VIZZION (`vw-id7`)**: Electronic door buttons with a **two-pull mechanical override** (front + rear), flush pop-out exterior handles with an ice-break procedure, acoustic **laminated front side glass vs. tempered rear** strike guidance, and a trunk escape hatch behind the tailgate trim plug.
+- **🚙 Toyota bZ4X (`toyota-bz4x`)**: Standard **cable-type mechanical levers** front and rear (single pull, no low-voltage dependency) as the low-hardware-risk reference model, plus a note on the child-lock trap and the 60:40 folding-seat trunk route.
+- Dataset now ships **38 EV models** (build output, tests, and bilingual i18n counts aligned).
+
 ## [1.2.0] - 2026-12-07 — Interactive Sandbox Edition
 
 ### Added

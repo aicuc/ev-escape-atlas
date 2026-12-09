@@ -4,11 +4,11 @@
   "standardReference": "GB 48001—2026 汽车车门把手安全技术要求 (Educational Reference)",
   "disclaimer": "仅供公众应急安全科普演练参考；不同年款、批次及选装配置可能存在差异，请务必以随车《用户手册》及实车门锁标识为准。",
   "stats": {
-    "totalVehicles": 36,
+    "totalVehicles": 38,
     "hiddenRearCount": 9,
-    "laminatedFrontCount": 21,
+    "laminatedFrontCount": 22,
     "laminatedAllSideCount": 11,
-    "rideHailCount": 12
+    "rideHailCount": 13
   },
   "scenarios": [
     {
@@ -4940,6 +4940,265 @@
         "福特",
         "E-Latch",
         "12V lockout"
+      ]
+    },
+    {
+      "id": "vw-id7",
+      "brand": "大众 Volkswagen",
+      "name": "大众 ID.7 VIZZION",
+      "pinyin": "dazhong id7 vizzion vw id7",
+      "category": "纯电轿车",
+      "bodyStyle": "sedan",
+      "gbStandardNote": "ID.7 采用电控门内开关＋机械双拉备份：断电后需连续两次拉动同一把手才能顶开锁舌，建议在门板贴荧光说明以贴合 GB 48001—2026 易识别理念。",
+      "exteriorHandle": {
+        "type": "flush-pop",
+        "label": "隐藏式电动外拉把手（含机械应急释放）",
+        "shortTag": "平推电控弹出",
+        "rescueRating": "caution",
+        "zoneId": "exterior-front-handle",
+        "position": [
+          0.91,
+          0.85,
+          0.16
+        ],
+        "frozenCrashBehavior": "隐藏把手由电机顶出，结冰卡滞时先用手掌按压把手外端使其翘出，再硬拉；若电机与低压同时失效，需破窗前三角窗后从车内开门。",
+        "outsideOpenSteps": [
+          "手掌按压把手外端，待其电动翘出后扣住拉出",
+          "结冰卡死时用拳底沿把手缝隙敲击震碎冰壳后再按",
+          "拉出无效说明低压断电，改由破窗后伸手入内拉动内把手"
+        ]
+      },
+      "frontRelease": {
+        "zoneId": "front-handle-double-pull",
+        "position": [
+          0.79,
+          0.78,
+          0.48
+        ],
+        "pullVector": [
+          -0.22,
+          0.04,
+          0
+        ],
+        "mechanismType": "handle-double-pull",
+        "mechanismLabel": "二段/连拉两次机械扣手",
+        "shortTag": "连拉2次 / 拉到底",
+        "label": "门板电控开关＋连续两次拉动机械备份",
+        "steps": [
+          "摸到主驾门板上方的电子开门按键，先按一次尝试开门",
+          "若按键无反应（低压断电），抓住门内把手连续拉动两次",
+          "第二次拉动会机械顶开锁舌，同时肩部向外顶门"
+        ],
+        "difficulty": 2,
+        "blindFindability": "电子按键与机械把手二合一，位置与常规拉手一致，盲摸通常 3 秒内可找到。"
+      },
+      "rearRelease": {
+        "zoneId": "rear-handle-double-pull",
+        "position": [
+          0.79,
+          0.78,
+          -0.46
+        ],
+        "pullVector": [
+          -0.22,
+          0.04,
+          0
+        ],
+        "mechanismType": "handle-double-pull",
+        "mechanismLabel": "二段/连拉两次机械扣手",
+        "shortTag": "连拉2次 / 拉到底",
+        "label": "后排门板电控按键＋双拉机械解锁",
+        "steps": [
+          "在后排门板上沿摸到电子开门按键并按下",
+          "断电无响应时，扣住内把手连续快速拉动两次",
+          "机械解锁后肘部顶门，必要时先降下车窗再推门"
+        ],
+        "difficulty": 3,
+        "hiddenCoverWarning": false,
+        "requiresTwoPulls": true,
+        "warning": "后排同样需要“连拉两次”才机械解锁，慌乱中只拉一次会误判为门锁死；务必提前告知后排乘客这一双拉动作。"
+      },
+      "trunkRelease": {
+        "zoneId": "trunk-emergency-latch",
+        "position": [
+          0,
+          0.66,
+          -1.96
+        ],
+        "pullVector": [
+          -0.2,
+          0.06,
+          0
+        ],
+        "location": "掀背尾门内护板中央检修盖内应急拉环 / 后排 40:20:40 放倒",
+        "canFoldRearSeat": true,
+        "steps": [
+          "放倒后排靠背（ID.7 为 40:20:40 分体，可先放中间段）",
+          "爬到尾箱区，抠开尾门内护板中央的圆形检修盖",
+          "勾住内部黄色应急拉环向下拉动，尾门机械弹开"
+        ]
+      },
+      "glassSpec": {
+        "frontSide": "laminated",
+        "rearSide": "tempered",
+        "roof": "laminated",
+        "framelessDoors": false,
+        "bestStrikeTarget": "前门为双层夹胶隔音玻璃，极难击碎；破窗请选后排单层钢化侧窗的四角（距窗框 3–5 cm 处）或后风挡边缘。",
+        "toolTip": "随车配备钨钢弹簧破窗器，目标锁定后排钢化窗；前门夹胶窗仅作为最后手段，需密集凿穿 PVB 胶膜。"
+      },
+      "submersionGuide": [
+        "黄金 0–5 秒：入水瞬间低压电尚未短路，立即解开安全带，优先按下四门车窗一键降窗并解锁中控锁。",
+        "黄金 5–15 秒：若全车断电车窗停摆，切勿猛踹前风挡（双层夹胶无法踹碎），立即拉动本车机械应急门把手；水压顶门时深吸一口气配合推门。",
+        "黄金 15–30 秒：水压封门推不开时，用钨钢弹簧破窗器（或拔下头枕金属插杆撬窗框下沿）猛击单层钢化侧窗四角边缘，玻璃呈颗粒状碎裂后顺水流游出。"
+      ],
+      "scenarios": [
+        "submersion-glass",
+        "frozen-handle",
+        "rear-hidden"
+      ],
+      "tags": [
+        "电控门按键",
+        "双拉机械备份",
+        "前门夹胶",
+        "隐藏电动把手"
+      ],
+      "keywords": [
+        "大众",
+        "ID.7",
+        "VIZZION",
+        "电子门锁",
+        "双拉解锁",
+        "隐藏把手",
+        "夹胶玻璃"
+      ]
+    },
+    {
+      "id": "toyota-bz4x",
+      "brand": "丰田 Toyota",
+      "name": "丰田 bZ4X",
+      "pinyin": "fengtian bz4x toyota bz4x",
+      "category": "家用SUV",
+      "bodyStyle": "suv",
+      "gbStandardNote": "bZ4X 保留传统钢索式内拉手，断电后仍可一次拉动机械开门，属 GB 48001—2026 鼓励的“机械冗余”范例。",
+      "exteriorHandle": {
+        "type": "traditional",
+        "label": "传统外拉式纯机械外门把手",
+        "shortTag": "传统机械外拉",
+        "rescueRating": "safe",
+        "zoneId": "exterior-front-handle",
+        "position": [
+          0.91,
+          0.85,
+          0.16
+        ],
+        "frozenCrashBehavior": "纯机械拉手无电机依赖，但整车落锁后外拉无效；结冰时用温水或拳底敲击把手根部化冰。",
+        "outsideOpenSteps": [
+          "四指扣住外把手向外拉动",
+          "若拉不动说明中控仍锁止，需先遥控解锁或破窗",
+          "结冰卡滞时敲击把手根部震碎冰壳后再拉"
+        ]
+      },
+      "frontRelease": {
+        "zoneId": "front-armrest-lever",
+        "position": [
+          0.78,
+          0.69,
+          0.56
+        ],
+        "pullVector": [
+          0,
+          0.24,
+          0
+        ],
+        "mechanismType": "armrest-front-lever",
+        "mechanismLabel": "扶手前端上提机械拨片",
+        "shortTag": "扶手前上提拨片",
+        "label": "门内扶手前端一次拉动的钢索机械把手",
+        "steps": [
+          "手扶主驾门内扶手，摸到前端的银色内拉手",
+          "一次拉动即机械解锁（不依赖低压电）",
+          "肩部向外顶门，落水时配合深呼吸推门"
+        ],
+        "difficulty": 1,
+        "blindFindability": "标准钢索拉手，位置与传统燃油车完全一致，盲摸成功率最高。"
+      },
+      "rearRelease": {
+        "zoneId": "rear-armrest-lever",
+        "position": [
+          0.78,
+          0.65,
+          -0.4
+        ],
+        "pullVector": [
+          -0.12,
+          0.2,
+          0
+        ],
+        "mechanismType": "armrest-front-lever",
+        "mechanismLabel": "扶手前端上提机械拨片",
+        "shortTag": "扶手前上提拨片",
+        "label": "后排门内扶手前端钢索机械拉手",
+        "steps": [
+          "在后排门板扶手前端摸到内拉手",
+          "一次向外拉动即可机械解锁",
+          "门推开前先确认车外无障碍，落水时用脚辅助踹开"
+        ],
+        "difficulty": 1,
+        "hiddenCoverWarning": false,
+        "requiresTwoPulls": false,
+        "warning": "后排为标准钢索拉手，唯一风险是儿童安全锁开启时内侧无法开门，需由前排人员协助或改走尾箱通道。"
+      },
+      "trunkRelease": {
+        "zoneId": "trunk-emergency-latch",
+        "position": [
+          0,
+          0.66,
+          -1.96
+        ],
+        "pullVector": [
+          -0.2,
+          0.06,
+          0
+        ],
+        "location": "尾门内护板下沿机械释放杆 / 后排 60:40 放倒",
+        "canFoldRearSeat": true,
+        "steps": [
+          "拉动后排靠背肩部的放倒拉手，向前推倒靠背",
+          "爬到尾箱区，摸到尾门内护板下沿的机械释放杆",
+          "向外扳动释放杆，尾门弹开一条缝隙后推开"
+        ]
+      },
+      "glassSpec": {
+        "frontSide": "tempered",
+        "rearSide": "tempered",
+        "roof": "laminated",
+        "framelessDoors": false,
+        "bestStrikeTarget": "四门均为单层钢化玻璃，任选侧窗四角（距边框 3–5 cm）用弹簧破窗器猛击即可颗粒化碎裂。",
+        "toolTip": "钢化侧窗对破窗器响应良好，主驾门槽常备破窗器＋割刀二合一工具即可。"
+      },
+      "submersionGuide": [
+        "黄金 0–5 秒：入水瞬间低压电尚未短路，立即解开安全带，优先按下四门车窗一键降窗并解锁中控锁。",
+        "黄金 5–15 秒：若全车断电车窗停摆，切勿猛踹前风挡（双层夹胶无法踹碎），立即拉动本车机械应急门把手；水压顶门时深吸一口气配合推门。",
+        "黄金 15–30 秒：水压封门推不开时，用钨钢弹簧破窗器（或拔下头枕金属插杆撬窗框下沿）猛击单层钢化侧窗四角边缘，玻璃呈颗粒状碎裂后顺水流游出。"
+      ],
+      "scenarios": [
+        "ride-hail",
+        "submersion-glass",
+        "trunk-childlock"
+      ],
+      "tags": [
+        "机械钢索拉手",
+        "一次拉动",
+        "四门钢化",
+        "儿童锁风险"
+      ],
+      "keywords": [
+        "丰田",
+        "bZ4X",
+        "机械拉手",
+        "钢索解锁",
+        "儿童锁",
+        "尾箱逃生"
       ]
     }
   ]
