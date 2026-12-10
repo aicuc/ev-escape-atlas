@@ -3,7 +3,11 @@
 All notable changes to **PoMen (破门) — 3D EV Emergency Escape Atlas** will be documented in this file.
 
 ## [Unreleased]
-Added: German (`de`) HUD locale, dictionary fallback so a missing key resolves to English instead of a raw key name, and Japanese/Korean dictionary stubs kept out of the switch until native speakers review the safety copy.
+### Added
+- **🌍 German (`de`) HUD Localization (`?lang=de`)**: Complete 102-key German UI translation (`src/ui/locales/de.js`), safe one-way English fallback (`getUiStrings`), `ja` / `ko` locale stubs, and 11 new `i18n` unit tests.
+- **🚗 Volkswagen ID.7 VIZZION (`vw-id7`)**: Two-pull mechanical door overrides, flush handle ice-break procedure, laminated front vs. tempered rear glass strike guidance, and trunk escape hatch.
+- **🚙 Toyota bZ4X (`toyota-bz4x`)**: Standard single-pull mechanical cable levers front and rear, child-lock trap guidance, and 60:40 folding-seat trunk route (38 EV models total).
+
 ## [1.2.0] - 2026-12-07 — Interactive Sandbox Edition
 
 ### Added
